@@ -29,8 +29,8 @@ const TWEET_DATA = {
 }
 export default class GameScene extends Phaser.Scene {
   constructor () {
-  // シーンの識別子を 'Game' に設定、デフォルトで非アクティブ
-  super({ key: 'Game', active: false })
+    // シーンの識別子を 'Game' に設定、デフォルトで非アクティブ
+    super({ key: 'Game', active: false })
   }
   create (payload) {
     // ----- シーン初期化 -----
@@ -100,7 +100,8 @@ export default class GameScene extends Phaser.Scene {
       A: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
       S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
       D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
-      SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
+      SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
+      F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -116,26 +117,33 @@ export default class GameScene extends Phaser.Scene {
     // 定期的に「迷子ツイート」判定を行う（フレームごとの頻度を落としている）
     if (this.frame % 20 === 0) this.tweetLost()
 
+    // Fキーでの会話実行
+    if (this.wasdKeys.F.isDown && !this.ui.eventMode && this.nearestCheckable) {
+      // キーリピート防止
+      this.wasdKeys.F.isDown = false
+      this.nearestCheckable.execTapEvent()
+    }
+
     // WASD キー入力による直接移動制御
     if (!this.ui.eventMode && !this.touchMode) {
       let velocityX = 0
       let velocityY = 0
-      
+
       if (this.wasdKeys.A.isDown) velocityX -= 1
       if (this.wasdKeys.D.isDown) velocityX += 1
       if (this.wasdKeys.W.isDown) velocityY -= 1
       if (this.wasdKeys.S.isDown) velocityY += 1
-      
+
       if (velocityX !== 0 || velocityY !== 0) {
         // Shift キーが押されている場合は高速移動（1.5倍速）
         const isShiftPressed = this.wasdKeys.SHIFT.isDown
         const targetSpeed = isShiftPressed ? 360 : 240
-        
+
         // 速度を一時的に変更
         if (this.player.speed !== targetSpeed) {
           this.player.setSpeed(targetSpeed)
         }
-        
+
         this.player.setVelocity(velocityX, velocityY)
       } else if (!this.player.hasTargetPosition) {
         // WASDが押されておらず、目標地点もない場合は停止
@@ -324,10 +332,10 @@ export default class GameScene extends Phaser.Scene {
         }
       }
       debugBox.appendChild(dataImport)
-  // デバッグボックスに追加される要素:
-  // - Map selecter: マップを即時切り替えるためのセレクト
-  // - Data import: JSON でセーブデータを読み込んで現在ステートを置換
-  // - Data export: 現在のセーブデータをダンプしてダウンロード
+      // デバッグボックスに追加される要素:
+      // - Map selecter: マップを即時切り替えるためのセレクト
+      // - Data import: JSON でセーブデータを読み込んで現在ステートを置換
+      // - Data export: 現在のセーブデータをダンプしてダウンロード
       // Data export
       const dataExport = document.createElement('button')
       dataExport.innerText = 'Data Export'
