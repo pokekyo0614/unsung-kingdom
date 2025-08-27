@@ -94,6 +94,14 @@ export default class GameScene extends Phaser.Scene {
       this.ui.chapterCredit()
     })
 
+    // ----- WASD キー入力の初期化 -----
+    this.wasdKeys = {
+      W: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+      A: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+      S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+      D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D)
+    }
+
     // ----- 開発向けデバッグ入力を有効化 -----
     if (ENV === 'development') this.setDebugAction()
   }
@@ -106,6 +114,24 @@ export default class GameScene extends Phaser.Scene {
     // this.fadeout.setPosition(this.camera.scrollX + config.WIDTH.half, this.camera.scrollY + config.HEIGHT.half)
     // 定期的に「迷子ツイート」判定を行う（フレームごとの頻度を落としている）
     if (this.frame % 20 === 0) this.tweetLost()
+
+    // WASD キー入力による直接移動制御
+    if (!this.ui.eventMode && !this.touchMode) {
+      let velocityX = 0
+      let velocityY = 0
+      
+      if (this.wasdKeys.A.isDown) velocityX -= 1
+      if (this.wasdKeys.D.isDown) velocityX += 1
+      if (this.wasdKeys.W.isDown) velocityY -= 1
+      if (this.wasdKeys.S.isDown) velocityY += 1
+      
+      if (velocityX !== 0 || velocityY !== 0) {
+        this.player.setVelocity(velocityX, velocityY)
+      } else if (!this.player.hasTargetPosition) {
+        // WASDが押されておらず、目標地点もない場合は停止
+        this.player.stopWalk()
+      }
+    }
 
     // タッチ操作（仮想スティック）が有効なときはその入力でプレイヤーの目的地を更新
     if (this.touchMode && !this.ui.eventMode) {
