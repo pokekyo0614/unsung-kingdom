@@ -11,6 +11,7 @@ import Field from './Field'
 import maps from '../data/maps'
 import assets from '../data/assets'
 import storage from '../data/storage'
+import config from '../data/config'
 import generateBattler from '../util/generateBattler'
 import Friend from './Friend'
 import downloadBySource from '../util/downloadBySource'
@@ -26,6 +27,12 @@ const TWEET_DATA = {
     { key: 'francisca', distance: 250, tweets: [t('tweet.lost.francisca.0'), t('tweet.lost.francisca.1')] },
     { key: 'jaquelyn', distance: 300, tweets: [t('tweet.lost.jaquelyn.0'), t('tweet.lost.jaquelyn.1')] }
   ]
+}
+
+// カメラデッドゾーン設定
+const CAMERA_DEADZONE = {
+  width: config.WIDTH / 3,    // 画面幅の1/3をデッドゾーンに
+  height: config.HEIGHT / 3   // 画面高の1/3をデッドゾーンに
 }
 export default class GameScene extends Phaser.Scene {
   constructor () {
@@ -66,6 +73,13 @@ export default class GameScene extends Phaser.Scene {
 
     // ----- カメラとマップイベント設定 -----
     this.camera = this.getCamera()
+    // カスタムカメラ追従用の状態を初期化
+    this.cameraState = {
+      targetX: this.player.x,
+      targetY: this.player.y,
+      currentX: this.player.x,
+      currentY: this.player.y
+    }
     this.event = maps[payload.map] || {}
     // マップ設定に応じてBGMやボリュームを設定
     this.ui.audio.setBgm(this.event.bgm || null)
@@ -113,6 +127,8 @@ export default class GameScene extends Phaser.Scene {
     if (this.event.update) this.event.update(this)
     // Field のアニメタイル更新等を呼ぶ
     this.map.update(time)
+    // カスタムカメラ更新処理
+    this.updateCameraPosition()
     // this.fadeout.setPosition(this.camera.scrollX + config.WIDTH.half, this.camera.scrollY + config.HEIGHT.half)
     // 定期的に「迷子ツイート」判定を行う（フレームごとの頻度を落としている）
     if (this.frame % 20 === 0) this.tweetLost()
@@ -234,25 +250,31 @@ export default class GameScene extends Phaser.Scene {
     camera.setBounds(0, 0, this.map.width, this.map.height)
     camera.roundPixels = true
     camera.setZoom(1)
-    // プレイヤーに追従する設定。ラグ（追従の滑らかさ）は 0.1
-    camera.startFollow(this.player, true, 0.1, 0.1)
-    camera.updateFollow = () => camera.centerOn(camera._follow.x, camera._follow.y)
+    // カスタム追従システムを使用するため、デフォルトの追従は無効化
+    // camera.startFollow(this.player, true, 0.1, 0.1)
+    
+    // カスタムカメラ更新関数
+    camera.updateCustomFollow = () => {
+      this.updateCameraPosition()
+    }
+    camera.updateFollow = () => camera.centerOn(this.cameraState.currentX, this.cameraState.currentY)
     camera.look = (x, y, duration, relative = false) => {
       const newX = relative ? (camera.scrollX + camera.centerX + x) : x
       const newY = relative ? (camera.scrollY + camera.centerY + y) : y
-      const offsetX = newX - camera._follow.x
-      const offsetY = newY - camera._follow.y
+      const offsetX = newX - this.cameraState.currentX
+      const offsetY = newY - this.cameraState.currentY
       return new Promise(resolve => {
         camera.pan(newX, newY, duration, 'Power2', false, (_, progress) => {
           if (progress === 1) {
-            camera.setFollowOffset(-offsetX, -offsetY)
+            this.cameraState.currentX = newX
+            this.cameraState.currentY = newY
             resolve()
           }
         })
       })
     }
     // カメラ注視を元に戻すヘルパ（デフォルトで即時戻す）
-    camera.revert = (duration = 0) => camera.look(camera._follow.x, camera._follow.y, duration)
+    camera.revert = (duration = 0) => camera.look(this.cameraState.currentX, this.cameraState.currentY, duration)
     return camera
   }
   get stronger () {
@@ -361,5 +383,57 @@ export default class GameScene extends Phaser.Scene {
       this[chara.key].tweet(chara.tweets.random())
       this.alreadyTweetLost = true
     }
+  }
+  
+  updateCameraPosition () {
+    // デッドゾーン方式のカメラ追従システム
+    const playerX = this.player.x
+    const playerY = this.player.y
+    const currentCameraX = this.cameraState.currentX
+    const currentCameraY = this.cameraState.currentY
+    
+    // 画面中央からプレイヤーまでの相対位置を計算
+    const relativePlayerX = playerX - currentCameraX
+    const relativePlayerY = playerY - currentCameraY
+    
+    // デッドゾーンの範囲（画面中央からの距離）
+    const deadZoneHalfWidth = CAMERA_DEADZONE.width / 2
+    const deadZoneHalfHeight = CAMERA_DEADZONE.height / 2
+    
+    let targetX = currentCameraX
+    let targetY = currentCameraY
+    
+    // プレイヤーがデッドゾーンの左端を超えた場合
+    if (relativePlayerX < -deadZoneHalfWidth) {
+      targetX = playerX + deadZoneHalfWidth
+    }
+    // プレイヤーがデッドゾーンの右端を超えた場合
+    else if (relativePlayerX > deadZoneHalfWidth) {
+      targetX = playerX - deadZoneHalfWidth
+    }
+    
+    // プレイヤーがデッドゾーンの上端を超えた場合
+    if (relativePlayerY < -deadZoneHalfHeight) {
+      targetY = playerY + deadZoneHalfHeight
+    }
+    // プレイヤーがデッドゾーンの下端を超えた場合
+    else if (relativePlayerY > deadZoneHalfHeight) {
+      targetY = playerY - deadZoneHalfHeight
+    }
+    
+    // マップの境界をチェックして、カメラがマップ外に出ないようにする
+    const halfScreenWidth = config.WIDTH / 2
+    const halfScreenHeight = config.HEIGHT / 2
+    
+    targetX = Math.max(halfScreenWidth, Math.min(this.map.width - halfScreenWidth, targetX))
+    targetY = Math.max(halfScreenHeight, Math.min(this.map.height - halfScreenHeight, targetY))
+    
+    // スムーズな移動のためのラープ（線形補間）
+    const lerpFactor = 0.1
+    this.cameraState.currentX += (targetX - this.cameraState.currentX) * lerpFactor
+    this.cameraState.currentY += (targetY - this.cameraState.currentY) * lerpFactor
+    
+    // カメラの実際の位置を更新
+    this.camera.centerOn(this.cameraState.currentX, this.cameraState.currentY)
   }
 }
