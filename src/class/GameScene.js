@@ -99,7 +99,8 @@ export default class GameScene extends Phaser.Scene {
       W: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
       A: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
       S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-      D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D)
+      D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+      SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -126,9 +127,22 @@ export default class GameScene extends Phaser.Scene {
       if (this.wasdKeys.S.isDown) velocityY += 1
       
       if (velocityX !== 0 || velocityY !== 0) {
+        // Shift キーが押されている場合は高速移動（1.5倍速）
+        const isShiftPressed = this.wasdKeys.SHIFT.isDown
+        const targetSpeed = isShiftPressed ? 360 : 240
+        
+        // 速度を一時的に変更
+        if (this.player.speed !== targetSpeed) {
+          this.player.setSpeed(targetSpeed)
+        }
+        
         this.player.setVelocity(velocityX, velocityY)
       } else if (!this.player.hasTargetPosition) {
         // WASDが押されておらず、目標地点もない場合は停止
+        // 速度を通常に戻す
+        if (this.player.speed !== 240) {
+          this.player.setSpeed(240)
+        }
         this.player.stopWalk()
       }
     }
