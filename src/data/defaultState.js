@@ -4,6 +4,21 @@ const getPlayerBattlers = () => {
   players.forEach(v => Object.assign(v, { exp: 0, max_hp: v.hp, weapon: null }))
   return players
 }
+const getInitialItems = () => {
+  // テスト用の初期アイテム
+  return [
+    { id: 1, item_id: 1 }, // ヘルスポーション
+    { id: 2, item_id: 1 }, // ヘルスポーション x2
+    { id: 3, item_id: 2 }, // マナポーション
+    { id: 4, item_id: 11 }, // マンドレイクの根
+    { id: 5, item_id: 11 }, // マンドレイクの根 x2
+    { id: 6, item_id: 11 }, // マンドレイクの根 x3
+    { id: 7, item_id: 12 }, // カーバンクルの魔石
+    { id: 8, item_id: 21 }, // 謎の鍵
+    { id: 9, item_id: 41 }, // リンゴ
+    { id: 10, item_id: 41 } // リンゴ x2
+  ]
+}
 export default () => {
   return {
     map: 'room1',
@@ -51,6 +66,7 @@ export default () => {
     battlers: getPlayerBattlers(),
     counter_delay: 1000,
     weapons: [],
+    items: getInitialItems(),
     saved: null,
     sec: 0
   }

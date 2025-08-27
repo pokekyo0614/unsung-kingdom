@@ -116,7 +116,8 @@ export default class GameScene extends Phaser.Scene {
       D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
       SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
       F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F),
-      Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z)
+      Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
+      X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -146,6 +147,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.Z.isDown = false
       this.openDungeonScreen()
+    }
+
+    // Xキーでインベントリ画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.X.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.X.isDown = false
+      this.openInventory()
     }
 
     // WASD キー入力による直接移動制御
@@ -266,6 +274,11 @@ export default class GameScene extends Phaser.Scene {
     }
     
     this.scene.start('Dungeon', currentData)
+  }
+  
+  openInventory () {
+    this.player.stopWalk()
+    this.ui.openInventory()
   }
   getCamera () {
     const camera = this.cameras.main
@@ -396,6 +409,17 @@ export default class GameScene extends Phaser.Scene {
       setInterval(() => {
         info.innerText = `FPS: ${this.game.loop.actualFps}`
       }, 100)
+      
+      // Test item button
+      const testItemButton = document.createElement('button')
+      testItemButton.innerText = 'Add Test Items'
+      testItemButton.onclick = () => {
+        this.ui.increaseItem(1, 2) // ヘルスポーション x2
+        this.ui.increaseItem(12, 3) // カーバンクルの魔石 x3
+        this.ui.increaseItem(21) // 謎の鍵
+        this.ui.increaseItem(33) // 宝石の指輪
+      }
+      debugBox.appendChild(testItemButton)
     })
   }
   tweetLost () {

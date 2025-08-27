@@ -243,7 +243,52 @@ export default {
     dragon: "Sonberk"
   },
   item: {
-    dragonScale: "Dragonscale"
+    dragonScale: "Dragonscale",
+    // Consumables
+    healthPotion: "Health Potion",
+    healthPotionDesc: "A red potion that restores 50 HP",
+    manaPotion: "Mana Potion",
+    manaPotionDesc: "A blue potion that restores 30 MP",
+    antidote: "Antidote",
+    antidoteDesc: "A medicine that cures poison status",
+    // Materials
+    mandrakeRoot: "Mandrake Root",
+    mandrakeRootDesc: "A valuable plant root used for medicine",
+    magicStone: "Magic Stone",
+    magicStoneDesc: "A blue stone containing magical power",
+    waterVial: "Water Vial",
+    waterVialDesc: "A small bottle filled with pure water",
+    kelunneFeather: "Kellune Feather",
+    kelunneFeatherDesc: "A beautiful feather from the divine bird Kellune",
+    dragonScaleDesc: "A hard dragon scale used for armor crafting",
+    // Key Items
+    mysteriousKey: "Mysterious Key",
+    mysteriousKeyDesc: "An old key that seems to open something",
+    dariosDagger: "Dario's Dagger",
+    dariosDaggerDesc: "A cursed dagger belonging to necromancer Dario",
+    mariannesCharm: "Marianne's Charm",
+    mariannesCharmDesc: "A holy charm given by Marianne",
+    // Treasures
+    ancientCoin: "Ancient Coin",
+    ancientCoinDesc: "A valuable coin from ancient times",
+    silverChalice: "Silver Chalice",
+    silverChaliceDesc: "An ornate silver chalice with beautiful decorations",
+    jeweledRing: "Jeweled Ring",
+    jeweledRingDesc: "A luxurious ring set with a large ruby",
+    // Others
+    apple: "Apple",
+    appleDesc: "A fresh and delicious red apple",
+    bread: "Bread",
+    breadDesc: "Freshly baked aromatic bread",
+    wine: "Wine",
+    wineDesc: "Rich-flavored red wine"
+  },
+  itemType: {
+    consumable: "Consumable",
+    material: "Material",
+    keyItem: "Key Item",
+    treasure: "Treasure",
+    other: "Other"
   },
   ui: {
     sub: {
@@ -251,6 +296,7 @@ export default {
       close: "Close",
       quests: "Map & Quests",
       characters: "Characters",
+      inventory: "Inventory",
       save: "Save",
       load: "Load",
       settings: "Settings",
@@ -274,12 +320,17 @@ export default {
     depart: "Depart",
     difficulty: "Difficulty",
     rewards: "Rewards",
-    notImplemented: "Not implemented yet"
+    notImplemented: "Not implemented yet",
+    noItems: "No items in inventory",
+    selectItemToView: "Select an item to view details",
+    noDescription: "No description available",
+    pressXToClose: "Press X to close"
   },
   missionStart: `"#{title}" Start`,
   missionComplete: `"#{title}" Complete`,
   unlockArea: `"#{area}" Unlocked`,
   gotItem: `"#{name}" picked up`,
+  gotItems: `"#{name}" x#{count} picked up`,
   hpRecovered: "HP recovered",
   weaponDrop: "#{name} found!",
   itemDrop: {

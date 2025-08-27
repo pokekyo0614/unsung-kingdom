@@ -37,6 +37,10 @@ import VirtualStick from './VirtualStick'
 import AudioController from './AudioController'
 // 武器データ（入手処理などで参照）
 import weapons from '../data/weapons'
+// アイテムデータ（入手処理などで参照）
+import items from '../data/items'
+// MenuInventory: インベントリ表示クラス
+import MenuInventory from './MenuInventory'
 const SPEED = {
   fast: 200,
   normal: 500,
@@ -194,6 +198,88 @@ export default class UIScene extends Phaser.Scene {
   worldMap () {
     // ワールドマップ（移動先選択）を開く
     return new Promise(resolve => new WorldMap(this, resolve))
+  }
+  inventory () {
+    // インベントリ画面を開く
+    // Menu クラスのインベントリ版を呼び出し
+    return this.menu()
+  }
+  openInventory () {
+    // Xキーでのインベントリ直接アクセス用
+    // 現在のインベントリ状態を管理
+    if (this.currentInventoryOverlay) {
+      // 既にインベントリが開いている場合は閉じる
+      this.closeInventory()
+      return
+    }
+    this.showInventoryOverlay()
+  }
+  showInventoryOverlay () {
+    // フルインベントリ表示 (MenuInventoryと同じ見た目)
+    this.gameScene.blur(true)
+    this.gameScene.player.stopWalk()
+    this.scene.pause('Game')
+    
+    this.currentInventoryOverlay = this.add.container(0, 0)
+    const bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x886644, 0.2).setOrigin(0, 0).setInteractive()
+    bg.blendMode = 1
+    const window = this.add.polygon(0, 0, [[0, 0], [(50).byRight, 0], [(150).byRight, (0).byBottom], [0, (0).byBottom]], config.COLORS.dark, 0.7).setOrigin(0, 0)
+    
+    // MenuInventoryを直接インスタンス化
+    this.inventoryContent = new MenuInventory(this)
+    
+    // 閉じるボタン
+    this.inventoryCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
+    this.inventoryCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
+    this.inventoryCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
+    const sub = this.add.text(15, 11, t('ui.sub.close'), { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    this.inventoryCloseButton.add(sub)
+    this.inventoryCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
+    this.inventoryCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
+    
+    this.inventoryCloseButton.setInteractive().on('pointerdown', this.closeInventory.bind(this))
+    
+    this.currentInventoryOverlay.add([bg, window, this.inventoryContent, this.inventoryCloseButton])
+    
+    // Xキーで閉じる処理
+    this.inventoryCloseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X)
+    this.inventoryCloseKey.on('down', this.closeInventory.bind(this))
+    
+    // ESCキーでも閉じられるように
+    this.inventoryEscKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+    this.inventoryEscKey.on('down', this.closeInventory.bind(this))
+    
+    // アニメーション
+    fadeIn(this, bg)
+    slideIn(this, [this.inventoryCloseButton], { x: 100 })
+    slideIn(this, [window, this.inventoryContent], { x: -100 })
+  }
+  closeInventory () {
+    if (this.currentInventoryOverlay) {
+      this.gameScene.blur(false)
+      this.scene.resume('Game')
+      
+      // アニメーション付きで閉じる
+      fadeOut(this, this.currentInventoryOverlay.list[0])
+      slideOut(this, [this.inventoryCloseButton], { x: 100 })
+      slideOut(this, [this.currentInventoryOverlay.list[1], this.inventoryContent], { x: -100 }).then(() => {
+        if (this.currentInventoryOverlay) {
+          this.currentInventoryOverlay.destroy()
+          this.currentInventoryOverlay = null
+        }
+        if (this.inventoryContent) {
+          this.inventoryContent = null
+        }
+      })
+    }
+    if (this.inventoryCloseKey) {
+      this.inventoryCloseKey.destroy()
+      this.inventoryCloseKey = null
+    }
+    if (this.inventoryEscKey) {
+      this.inventoryEscKey.destroy()
+      this.inventoryEscKey = null
+    }
   }
   talk (talks, option) {
     // 会話表示を生成して完了を待つ
@@ -404,6 +490,39 @@ export default class UIScene extends Phaser.Scene {
     this.storage.state.weapons.push({ id, weapon_id: weapon.id })
     if (announce) this.announce(t('gotItem', weapon.name))
     return weapon
+  }
+  increaseItem (itemId, count = 1, announce = true) {
+    // アイテムデータを入手してセーブデータに追加するユーティリティ
+    const itemData = items.find(v => v.id === itemId)
+    if (!itemData) return false
+    
+    for (let i = 0; i < count; i++) {
+      const id = Math.max(...this.storage.state.items.map(v => v.id), 0) + 1
+      this.storage.state.items.push({ id, item_id: itemData.id })
+    }
+    
+    if (announce) {
+      const message = count > 1 ? t('gotItems', itemData.name, count) : t('gotItem', itemData.name)
+      this.announce(message)
+    }
+    return itemData
+  }
+  decreaseItem (itemId, count = 1) {
+    // アイテムを消費する
+    const currentItems = this.storage.state.items.filter(v => v.item_id === itemId)
+    if (currentItems.length < count) return false
+    
+    for (let i = 0; i < count; i++) {
+      const itemIndex = this.storage.state.items.findIndex(v => v.item_id === itemId)
+      if (itemIndex !== -1) {
+        this.storage.state.items.splice(itemIndex, 1)
+      }
+    }
+    return true
+  }
+  getItemCount (itemId) {
+    // 指定したアイテムの所持数を取得
+    return this.storage.state.items.filter(v => v.item_id === itemId).length
   }
   missionUpdate (key, completed) {
     // ミッションの開始/完了状態をストレージに反映し、通知を表示

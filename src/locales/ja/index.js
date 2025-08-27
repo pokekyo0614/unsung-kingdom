@@ -218,7 +218,52 @@ export default {
     dragon: 'ソンベルク'
   },
   item: {
-    dragonScale: 'ドラゴンの鱗'
+    dragonScale: 'ドラゴンの鱗',
+    // 消耗品
+    healthPotion: 'ヘルスポーション',
+    healthPotionDesc: 'HPを50回復する赤い薬',
+    manaPotion: 'マナポーション',
+    manaPotionDesc: 'MPを30回復する青い薬',
+    antidote: '解毒薬',
+    antidoteDesc: '毒状態を治療する薬',
+    // 素材
+    mandrakeRoot: 'マンドレイクの根',
+    mandrakeRootDesc: '薬の材料となる貴重な植物の根',
+    magicStone: 'カーバンクルの魔石',
+    magicStoneDesc: '魔法の力を秘めた青い石',
+    waterVial: '水の小瓶',
+    waterVialDesc: '清らかな水が入った小さな瓶',
+    kelunneFeather: 'ケルーネの羽',
+    kelunneFeatherDesc: '神鳥ケルーネの美しい羽根',
+    dragonScaleDesc: 'ドラゴンの硬い鱗。防具の材料となる',
+    // キーアイテム
+    mysteriousKey: '謎の鍵',
+    mysteriousKeyDesc: '何かの扉を開くことができそうな古い鍵',
+    dariosDagger: 'ダリオの短剣',
+    dariosDaggerDesc: 'ネクロマンサーダリオの呪われた短剣',
+    mariannesCharm: 'マリアンヌのお守り',
+    mariannesCharmDesc: 'マリアンヌから贈られた聖なるお守り',
+    // 宝物
+    ancientCoin: '古代の硬貨',
+    ancientCoinDesc: '価値のある古い時代の硬貨',
+    silverChalice: '銀の聖杯',
+    silverChaliceDesc: '美しい装飾が施された銀製の聖杯',
+    jeweledRing: '宝石の指輪',
+    jeweledRingDesc: '大きなルビーがはめ込まれた豪華な指輪',
+    // その他
+    apple: 'リンゴ',
+    appleDesc: '新鮮で美味しそうな赤いリンゴ',
+    bread: 'パン',
+    breadDesc: '焼きたての香ばしいパン',
+    wine: 'ワイン',
+    wineDesc: '深い味わいの赤ワイン'
+  },
+  itemType: {
+    consumable: '消耗品',
+    material: '素材',
+    keyItem: 'キーアイテム',
+    treasure: '宝物',
+    other: 'その他'
   },
   ui: {
     sub: {
@@ -226,6 +271,7 @@ export default {
       close: '閉じる',
       quests: 'マップ＆クエスト',
       characters: 'キャラクター',
+      inventory: 'インベントリ',
       save: 'セーブ',
       load: 'ロード',
       settings: '設定',
@@ -249,12 +295,17 @@ export default {
     depart: '出発',
     difficulty: '難易度',
     rewards: '報酬',
-    notImplemented: 'まだ実装されていません'
+    notImplemented: 'まだ実装されていません',
+    noItems: 'アイテムを持っていません',
+    selectItemToView: 'アイテムを選択して詳細を表示',
+    noDescription: '説明がありません',
+    pressXToClose: 'Xキーで閉じる'
   },
   missionStart: '『#{title}』を開始',
   missionComplete: '『#{title}』を完了',
   unlockArea: 'マップ「#{area}」が解放された',
   gotItem: '『#{name}』を手に入れた',
+  gotItems: '『#{name}』を#{count}個手に入れた',
   hpRecovered: 'HPが全回復した',
   weaponDrop: '#{name} を獲得！',
   itemDrop: {
