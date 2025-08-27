@@ -197,6 +197,20 @@ export default {
     2: "Recover",
     3: "Heal Party"
   },
+  dungeon: {
+    1: "Goblin Cave",
+    2: "Ancient Ruins",
+    3: "Mystic Forest",
+    4: "Dragon's Lair",
+    5: "Shadow Realm",
+    desc: {
+      1: "A dark cave infested with goblins and other small creatures. Perfect for beginners to test their skills.",
+      2: "Old ruins filled with magical traps and ancient guardians. Treasures await the brave.",
+      3: "A magical forest where nature spirits dwell. Beware of the enchanted trees.",
+      4: "The lair of an ancient dragon. Only the strongest warriors dare enter.",
+      5: "A realm of darkness where shadows come alive. The ultimate challenge."
+    }
+  },
   battler: {
     jack: "Jack the Kingkiller",
     bee: "Bee",
@@ -253,7 +267,14 @@ export default {
     },
     recommendedLevel: "Recommended Level",
     undefinedArea: "Undefinied Area",
-    completed: "Completed"
+    completed: "Completed",
+    dungeonSelection: "Dungeon Selection",
+    selectDungeon: "Select a Dungeon",
+    selectDungeonDesc: "Choose a dungeon from the list to view its details.",
+    depart: "Depart",
+    difficulty: "Difficulty",
+    rewards: "Rewards",
+    notImplemented: "Not implemented yet"
   },
   missionStart: `"#{title}" Start`,
   missionComplete: `"#{title}" Complete`,

@@ -172,6 +172,20 @@ export default {
     2: '回復',
     3: '全体回復'
   },
+  dungeon: {
+    1: 'ゴブリンの洞窟',
+    2: '古代遺跡',
+    3: '神秘の森',
+    4: 'ドラゴンの巣',
+    5: '影の領域',
+    desc: {
+      1: 'ゴブリンや小さな生き物が住む暗い洞窟。初心者が腕試しするのに最適。',
+      2: '魔法の罠と古代の守護者が満ちた古い遺跡。勇敢な者に宝が待つ。',
+      3: '自然の精霊が住む魔法の森。魔法にかかった木々に気をつけろ。',
+      4: '古代ドラゴンの巣。最強の戦士だけが入ることを敢えてする。',
+      5: '影が生きている暗闇の領域。究極の挑戦。'
+    }
+  },
   battler: {
     jack: '王殺しのジャック',
     bee: 'ビーストビー',
@@ -228,7 +242,14 @@ export default {
     },
     recommendedLevel: '推奨レベル',
     undefinedArea: '不明なエリア',
-    completed: 'クリアデータ'
+    completed: 'クリアデータ',
+    dungeonSelection: 'ダンジョン選択',
+    selectDungeon: 'ダンジョンを選択',
+    selectDungeonDesc: 'リストからダンジョンを選択して詳細を表示します。',
+    depart: '出発',
+    difficulty: '難易度',
+    rewards: '報酬',
+    notImplemented: 'まだ実装されていません'
   },
   missionStart: '『#{title}』を開始',
   missionComplete: '『#{title}』を完了',

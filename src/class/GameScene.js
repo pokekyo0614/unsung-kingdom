@@ -115,7 +115,8 @@ export default class GameScene extends Phaser.Scene {
       S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
       D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
       SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
-      F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F)
+      F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F),
+      Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -138,6 +139,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.F.isDown = false
       this.nearestCheckable.execTapEvent()
+    }
+
+    // Zキーでダンジョン画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.Z.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.Z.isDown = false
+      this.openDungeonScreen()
     }
 
     // WASD キー入力による直接移動制御
@@ -243,6 +251,21 @@ export default class GameScene extends Phaser.Scene {
     return this.ui.transition('normal').then(() => {
       this.scene.start('Title')
     })
+  }
+  openDungeonScreen () {
+    this.player.stopWalk()
+    this.scene.pause('Game')
+    
+    const currentData = {
+      map: this.event.key || 'town1',
+      x: this.player.x,
+      y: this.player.y,
+      r: this.player.r,
+      save: false,
+      encountDelay: this.encountDelay
+    }
+    
+    this.scene.start('Dungeon', currentData)
   }
   getCamera () {
     const camera = this.cameras.main
