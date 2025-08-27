@@ -1,4 +1,6 @@
+//プレイヤーがエリアに入ったと判定された後、再度「入った」と判定するまでのクールダウンタイム（待ち時間）をフレーム数で指定
 const FRAMES_FOR_NEW_ENTER = 10
+//エリアに入ったらイベントが起きるよ
 export default class Area extends Phaser.GameObjects.Zone {
   constructor (scene, zoneX, zoneY, zoneWidth, zoneHeight) {
     super(scene, zoneX, zoneY, zoneWidth, zoneHeight)
@@ -16,11 +18,13 @@ export default class Area extends Phaser.GameObjects.Zone {
     })
     this.setActive(true)
   }
+  //UIをイベントモードにするよ
   setEvent (callback, eventMode = true) {
     this.event = callback
     this.eventMode = eventMode
     return this
   }
+  //エリアのIDを設定するよ
   setId (id) {
     this.id = id
     return this

@@ -1,3 +1,4 @@
+//サマリーの更新
 import storage from '../data/storage'
 import BattlerSummary from './BattlerSummary'
 import { slideIn, slideOut } from '../util/animations'

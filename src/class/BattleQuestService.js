@@ -1,3 +1,4 @@
+//アイテムドロップ
 import storage from '../data/storage'
 import { MANDRAKE_COUNT } from '../event/drystan'
 import { MAGIC_STONES } from '../event/princess'

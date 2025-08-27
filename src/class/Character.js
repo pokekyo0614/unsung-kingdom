@@ -1,3 +1,5 @@
+//キャラクターの動きを管理
+
 import Substance from './Substance'
 import TweetBubble from './TweetBubble'
 import assets from '../data/assets'

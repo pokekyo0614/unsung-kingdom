@@ -1,3 +1,4 @@
+//HPを全回復するクリスタル
 import Substance from './Substance'
 export default class Character extends Substance {
   constructor (scene, x, y) {

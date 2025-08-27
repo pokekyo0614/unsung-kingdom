@@ -1,3 +1,11 @@
+// 他モジュールの読み込み
+// - Player, Friend, Character, Substance: マップ上のキャラクター／プレイヤーの振る舞いを定義するクラス
+// - Field: タイルマップを読み込み、レイヤーやオブジェクト（NPC/宝箱など）を生成するクラス
+// - TreasureChest: 宝箱オブジェクト（タップイベントで武器取得など）
+// - maps, assets, storage: マップ設定・アセットパス・セーブデータ管理
+// - generateBattler: 敵ステータスを生成するユーティリティ（バトルに渡すデータを作る）
+// - downloadBySource: ブラウザでファイルをダウンロードさせる小さなヘルパ
+// - tweetsAfterBattle: 戦闘後のツイート（ゲーム内メッセージ）判定を行うイベント集
 import Player from './Player'
 import Field from './Field'
 import maps from '../data/maps'
@@ -10,6 +18,9 @@ import Character from './Character'
 import Substance from './Substance'
 import TreasureChest from './TreasureChest'
 import tweetsAfterBattle from '../event/tweetsAfterBattle'
+// ツイート用の定義データ（迷子などの自動メッセージ条件と候補）
+// key: 対象キャラ名（this.key と一致するプロパティが GameScene に存在する想定）
+// distance: プレイヤーからの距離閾値、tweets: 発言候補の配列
 const TWEET_DATA = {
   lost: [
     { key: 'francisca', distance: 250, tweets: [t('tweet.lost.francisca.0'), t('tweet.lost.francisca.1')] },
@@ -18,40 +29,62 @@ const TWEET_DATA = {
 }
 export default class GameScene extends Phaser.Scene {
   constructor () {
-    super({ key: 'Game', active: false })
+  // シーンの識別子を 'Game' に設定、デフォルトで非アクティブ
+  super({ key: 'Game', active: false })
   }
   create (payload) {
+    // ----- シーン初期化 -----
+    // フレームカウンタとセーブデータ参照を保持
     this.frame = 0
     this.storage = storage
-    // substance group
+
+    // ----- 衝突判定やキャラクター管理用のグループ -----
+    // Field が物や NPC を生成する際に scene.substances に追加される
     this.substances = this.add.group()
-    // player
+
+    // ----- プレイヤーと同行者の生成 -----
+    // Player/Friend は Character を継承しており、移動やツイート等の振る舞いを持つ
     this.player = new Player(this, payload.x, payload.y).setR(this.storage.state.r).setDisplayName(t('chara.ann'))
     this.francisca = new Friend(this, payload.x, payload.y - 1, 'francisca').setR(this.storage.state.r).setFollowDiff(8).setSpeed(230).setDisplayName(t('chara.francisca'))
     this.jaquelyn = new Friend(this, payload.x, payload.y - 2, 'jaquelyn').setR(this.storage.state.r).setFollowDiff(20).setSpeed(220).setDisplayName(t('chara.jaquelyn'))
+    // payload に r があればプレイヤーの向きに反映
     if (['number', 'string'].includes(typeof payload.r)) this.player.setR(payload.r)
+
+    // プレイヤーが歩くたびにエンカウントカウントダウンを進める
+    // UI の状態やマップ毎の敵グループに応じてエンカウント表示・開始を制御
     this.player.on('walk', () => {
       if (!this.event.enemyGroups || this.ui.eventMode) return
       this.encountDelay--
       if (this.encountDelay <= (this.stronger ? 200 : 80)) this.ui.setEncounter(true, this.stronger)
       if (this.encountDelay <= 0) this.encounter(!this.stronger)
     })
-    // this.fadeout = this.add.sprite(0, 0, 'fadeout').setAlpha(0.7).setDepth(110000)
-    // map
+
+    // ----- マップ初期化 -----
+    // Field は Phaser のタイルマップを読み込み、レイヤー／NPC／宝箱等を生成する
     this.map = new Field(this, payload.map)
     if (!this.storage.state.visited.includes(payload.map)) this.storage.state.visited.push(payload.map)
-    // camera
+
+    // ----- カメラとマップイベント設定 -----
     this.camera = this.getCamera()
     this.event = maps[payload.map] || {}
+    // マップ設定に応じてBGMやボリュームを設定
     this.ui.audio.setBgm(this.event.bgm || null)
     this.ui.audio.setSceneVolume(this.event.sceneVolume || 1)
+    // マップ固有の create 関数があれば呼ぶ（NPC のイベント登録など）
     if (this.event.create) this.event.create(this)
+
+    // エンカウントカウントの初期化（payload で上書き可能）
     this.setEncountDelay(payload.encountDelay)
+
+    // 常に画面に重ねる枠（UI）を配置
     this.frameShadow = this.add.sprite(0, 0, 'frame').setOrigin(0, 0).setDepth(1000000).setScrollFactor(0)
+
+    // ----- UI でマップ名等を順に表示 -----
     this.ui.clearMapInfo()
     this.ui.informMapName(payload.informMapName).then(async () => {
       await this.ui.sleep(150)
       if (payload.save) {
+        // セーブが要求されていればスクリーンショット付きで保存処理を実行
         await this.ui.snapshopForSaveData()
         this.storage.save(0)
         this.ui.systemMessage('Saving...')
@@ -60,47 +93,64 @@ export default class GameScene extends Phaser.Scene {
       this.ui.battlerSummary.show()
       this.ui.chapterCredit()
     })
-    // debug
+
+    // ----- 開発向けデバッグ入力を有効化 -----
     if (ENV === 'development') this.setDebugAction()
   }
   update (time, delta) {
     this.frame++
+    // マップ固有の毎フレーム処理（存在すれば）を呼ぶ
     if (this.event.update) this.event.update(this)
+    // Field のアニメタイル更新等を呼ぶ
     this.map.update(time)
     // this.fadeout.setPosition(this.camera.scrollX + config.WIDTH.half, this.camera.scrollY + config.HEIGHT.half)
+    // 定期的に「迷子ツイート」判定を行う（フレームごとの頻度を落としている）
     if (this.frame % 20 === 0) this.tweetLost()
+
+    // タッチ操作（仮想スティック）が有効なときはその入力でプレイヤーの目的地を更新
     if (this.touchMode && !this.ui.eventMode) {
       const x = Math.fix(this.player.x + this.ui.virtualStick.velocityX, 0, this.map.width)
       const y = Math.fix(this.player.y + this.ui.virtualStick.velocityY, 0, this.map.height)
       this.player.setTargetPosition(x, y)
     }
+
+    // マウスやタッチのワンポインタ入力があれば、ワールド座標に変換して移動先を指定
     const activePointer = this.input.manager.pointers.find(v => v.isDown)
     if (activePointer) {
+      // UI イベント中やタッチ操作中は素直に無視
       if (this.ui.eventMode || this.touchMode) return
       const worldX = activePointer.x + this.camera.scrollX
       const worldY = activePointer.y + this.camera.scrollY
+      // 目的地が衝突タイルなら移動させない
       if (this.map.isCollides(worldX.toTile, worldY.toTile)) return
       this.player.setTargetPosition(worldX, worldY)
     }
+    // フレーム固定表示がある場合はカメラに追従させる（未使用コメント）
     // this.frameShadow.setPosition(this.camera.scrollX, this.camera.scrollY)
   }
+  
   get ui () {
     return this.scene.get('UI')
   }
   get audio () {
+  // UI に含まれるオーディオ制御オブジェクトを返す
     return this.ui.audio
   }
   get touchMode () {
+  // タッチ操作（仮想スティック）モードが有効かどうかを返す
     return this.ui.touchMode
   }
   get npcList () {
     const checkableClasses = [Character, Substance, TreasureChest]
+    // マップ上に存在するチェック対象オブジェクト（会話や調べる処理が可能なオブジェクト）を返す
     return this.children.list.filter(v => checkableClasses.includes(v.constructor))
   }
   get checkables () {
+    // 現在チェック（インタラクト）可能なオブジェクト一覧
     return this.npcList.filter(v => v.checkable)
   }
   get nearestCheckable () {
+    // プレイヤーから最も近いチェック可能オブジェクトを返す
     const distance = Math.min(...this.checkables.map(v => v.distanceToPlayer))
     return this.checkables.find(v => v.distanceToPlayer === distance)
   }
@@ -115,6 +165,8 @@ export default class GameScene extends Phaser.Scene {
     if (!bool) this.camera.clearRenderToTexture()
   }
   mapChange (mapKey, x, y, { r = null, save = true, speed = 'fast', informMapName } = {}) {
+    // マップ遷移処理
+    // UI のバトラーサマリを隠し、エンカウントをリセットしてトランジションを実行、別シーンとして Game を再起動
     this.ui.battlerSummary.hide()
     this.alreadyTweetLost = false
     this.scene.pause('Game')
@@ -130,9 +182,11 @@ export default class GameScene extends Phaser.Scene {
   }
   getCamera () {
     const camera = this.cameras.main
+    // カメラ領域をマップサイズに合わせる
     camera.setBounds(0, 0, this.map.width, this.map.height)
     camera.roundPixels = true
     camera.setZoom(1)
+    // プレイヤーに追従する設定。ラグ（追従の滑らかさ）は 0.1
     camera.startFollow(this.player, true, 0.1, 0.1)
     camera.updateFollow = () => camera.centerOn(camera._follow.x, camera._follow.y)
     camera.look = (x, y, duration, relative = false) => {
@@ -149,23 +203,29 @@ export default class GameScene extends Phaser.Scene {
         })
       })
     }
+    // カメラ注視を元に戻すヘルパ（デフォルトで即時戻す）
     camera.revert = (duration = 0) => camera.look(camera._follow.x, camera._follow.y, duration)
     return camera
   }
   get stronger () {
+    // パーティの平均レベルから、現在マップの敵レベルより強いかを判定するショートカット
     return Math.round(storage.state.battlers.reduce((p, c) => p + c.lv, 0) / 3) > this.event.enemyLevel
   }
   encounter (bool) {
     this.setEncountDelay()
     if (!bool) return
     this.player.stopWalk()
+    // 実際のエンカウント発生処理：敵グループを生成して UI のバトル開始を呼ぶ
+    // generateBattler は敵キーとレベルから Battler データを作るユーティリティ
     const group = this.event.enemyGroups.random().map(key => generateBattler(key, this.event.enemyLevel))
     const bgm = this.event.battleBgm
     this.ui.battle(group, { bgm }).then(() => {
+      // 戦闘終了後に戦利品やフラグに基づくツイート処理を実行
       tweetsAfterBattle(this)
     })
   }
   setEncountDelay (value) {
+  // エンカウント（ランダム戦闘）ウィジェットを隠して、内部カウントを初期化する
     this.ui.setEncounter(false)
     if (value) {
       this.encountDelay = value
@@ -183,6 +243,7 @@ export default class GameScene extends Phaser.Scene {
     })
   }
   async tweetOnce (chara, message, key) {
+    // 重複ツイート防止キーを保持し、未報告なら該当キャラクタの tweet を実行する
     if (this.storage.state.tweets.includes(key)) return false
     this.storage.state.tweets.push(key)
     return chara.tweet(message)
@@ -223,11 +284,16 @@ export default class GameScene extends Phaser.Scene {
         }
       }
       debugBox.appendChild(dataImport)
+  // デバッグボックスに追加される要素:
+  // - Map selecter: マップを即時切り替えるためのセレクト
+  // - Data import: JSON でセーブデータを読み込んで現在ステートを置換
+  // - Data export: 現在のセーブデータをダンプしてダウンロード
       // Data export
       const dataExport = document.createElement('button')
       dataExport.innerText = 'Data Export'
       dataExport.onclick = () => {
         const blob = new Blob([JSON.stringify(this.storage.state, null, '  ')], { type: 'text/json' })
+        // ステートのダンプをファイルとしてダウンロードするためのヘルパを使用
         downloadBySource(URL.createObjectURL(blob), 'savedata.json')
       }
       debugBox.appendChild(dataExport)
@@ -240,6 +306,7 @@ export default class GameScene extends Phaser.Scene {
     })
   }
   tweetLost () {
+    // 一度だけ発生する迷子系のツイート処理
     if (this.alreadyTweetLost) return
     const chara = TWEET_DATA.lost.random()
     if (this[chara.key].distanceToPlayer > chara.distance) {

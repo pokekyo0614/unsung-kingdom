@@ -1,3 +1,4 @@
+//UIとタイトル画面までのローディング画面
 import loadAssets from '../util/loadAssets'
 import registerShaders from '../util/registerShaders'
 import registerAnims from '../util/registerAnims'

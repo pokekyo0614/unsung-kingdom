@@ -1,3 +1,4 @@
+//JavaScriptでゲームを作る開発者が、Steamの強力なコミュニティ機能やバックエンド機能を簡単に自分のゲームに統合できるようにするためのライブラリ
 // Copyright (c) 2015 Greenheart Games Pty. Ltd. All rights reserved.
 // Use of this source code is governed by the MIT license that can be
 // found in the LICENSE file.

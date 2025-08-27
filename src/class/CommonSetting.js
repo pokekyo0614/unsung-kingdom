@@ -1,3 +1,4 @@
+//言語と音量の設定
 export default class CommonSetting {
   constructor () {
     this.state = this.getDefaultSetting()

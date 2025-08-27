@@ -1,3 +1,4 @@
+//バトルの中心クラス
 import config from '../data/config'
 import BattleEffect from './BattleEffect'
 export default class Battler extends Phaser.GameObjects.Container {

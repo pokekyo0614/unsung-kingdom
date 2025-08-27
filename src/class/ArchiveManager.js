@@ -1,3 +1,4 @@
+//実績とか
 export default class ArchiveManager {
   initGtag (gtag) {
     this.gtag = gtag

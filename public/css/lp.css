@@ -1,3 +1,4 @@
+/* このファイルは、最初の宣伝部分のスタイル設定 */
 @charset "utf-8";
 * {
   margin: 0;
@@ -5,6 +6,7 @@
   box-sizing: border-box;
   max-width: 100%;
 }
+/* フォント基本設定 */
 html {
   font-family: 'Electrolize', 'M PLUS 1p', sans-serif;
   font-size: 10px;
@@ -17,14 +19,14 @@ body {
 li {
   list-style: none;
 }
-
+/* 言語切り替え */
 body.ja .en {
   display: none;
 }
 body.en .ja {
   display: none;
 }
-
+/* アニメーション基本設定 */
 [data-animation] {
   transition: 0.5s 0.3s;
 }

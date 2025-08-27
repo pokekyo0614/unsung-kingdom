@@ -5,6 +5,8 @@ import Button from './Button'
 import storage from '../data/storage'
 import abilities from '../data/abilities'
 import { slideIn, fadeIn } from '../util/animations'
+
+//敵の数に応じたポジション
 const positions = {
   1: [0],
   2: [-130, 130],

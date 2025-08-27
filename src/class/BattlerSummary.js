@@ -1,3 +1,4 @@
+//バトル中のキャラの情報UI
 import config from '../data/config'
 import Box from './Box'
 import Gauge from './Gauge'

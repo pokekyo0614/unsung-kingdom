@@ -1,3 +1,4 @@
+//フルスクリーンにしたり戻したりするだけ
 window.addEventListener('DOMContentLoaded', () => {
   document.querySelector('.fullscreenButton').addEventListener('click', e => {
     e.preventDefault()
