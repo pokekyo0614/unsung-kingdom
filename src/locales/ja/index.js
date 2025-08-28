@@ -318,7 +318,8 @@ export default {
       confirmPurchase: '購入しますか？',
       confirmSell: '売却しますか？',
       noSellableItems: '売却できるアイテムがありません',
-      cannotSellKeyItems: 'キーアイテムは売却できません'
+      cannotSellKeyItems: 'キーアイテムは売却できません',
+      selectQuantity: '売却する数量を選択してください'
     }
   },
   missionStart: '『#{title}』を開始',

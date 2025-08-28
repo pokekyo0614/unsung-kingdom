@@ -378,20 +378,119 @@ export default class MenuShop extends Phaser.GameObjects.Container {
   }
 
   showQuantitySelection (item) {
-    const maxCount = Math.min(item.count, 10)
-    const options = []
+    // HTMLドロップダウン（プルダウン）で数量選択
+    const maxCount = item.count
     
+    // ドロップダウン要素を作成
+    const selectElement = document.createElement('select')
+    selectElement.style.cssText = `
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #333;
+      color: white;
+      border: 2px solid #AACC22;
+      padding: 10px;
+      font-size: 16px;
+      min-width: 200px;
+      z-index: 10000;
+    `
+    
+    // オプションを追加
     for (let i = 1; i <= maxCount; i++) {
-      options.push(`${i}${t('ui.shop.quantity')} (${item.sellPrice * i}G)`)
+      const option = document.createElement('option')
+      option.value = i
+      option.textContent = `${i}${t('ui.shop.quantity')} (${item.sellPrice * i}G)`
+      selectElement.appendChild(option)
     }
     
-    options.push(t('ui.sub.close'))
-
-    this.scene.select(options).then(result => {
-      if (result < maxCount) { // キャンセル以外が選択された場合
-        this.executeSell(item, result + 1)
+    // 背景オーバーレイ
+    const overlay = document.createElement('div')
+    overlay.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    `
+    
+    // ラベル
+    const label = document.createElement('div')
+    label.style.cssText = `
+      color: white;
+      font-size: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    `
+    label.textContent = t('ui.shop.selectQuantity')
+    
+    // ボタンコンテナ
+    const buttonContainer = document.createElement('div')
+    buttonContainer.style.cssText = 'margin-top: 20px;'
+    
+    // 確定ボタン
+    const confirmButton = document.createElement('button')
+    confirmButton.style.cssText = `
+      background: #AACC22;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 16px;
+      cursor: pointer;
+    `
+    confirmButton.textContent = t('ui.shop.sell')
+    
+    // キャンセルボタン
+    const cancelButton = document.createElement('button')
+    cancelButton.style.cssText = `
+      background: #666;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 16px;
+      cursor: pointer;
+    `
+    cancelButton.textContent = t('ui.sub.close')
+    
+    // イベントリスナー
+    confirmButton.onclick = () => {
+      const selectedQuantity = parseInt(selectElement.value)
+      document.body.removeChild(overlay)
+      this.executeSell(item, selectedQuantity)
+    }
+    
+    cancelButton.onclick = () => {
+      document.body.removeChild(overlay)
+    }
+    
+    // ESCキーでキャンセル
+    const escHandler = (e) => {
+      if (e.key === 'Escape') {
+        document.body.removeChild(overlay)
+        document.removeEventListener('keydown', escHandler)
       }
-    })
+    }
+    document.addEventListener('keydown', escHandler)
+    
+    // DOM構築
+    buttonContainer.appendChild(confirmButton)
+    buttonContainer.appendChild(cancelButton)
+    overlay.appendChild(label)
+    overlay.appendChild(selectElement)
+    overlay.appendChild(buttonContainer)
+    document.body.appendChild(overlay)
+    
+    // フォーカスを当てる
+    selectElement.focus()
   }
 
   executeSell (item, quantity) {

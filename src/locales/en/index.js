@@ -343,7 +343,8 @@ export default {
       confirmPurchase: "Purchase this item?",
       confirmSell: "Sell this item?",
       noSellableItems: "No sellable items",
-      cannotSellKeyItems: "Cannot sell key items"
+      cannotSellKeyItems: "Cannot sell key items",
+      selectQuantity: "Select quantity to sell"
     }
   },
   missionStart: `"#{title}" Start`,
