@@ -43,6 +43,8 @@ import items from '../data/items'
 import MenuInventory from './MenuInventory'
 // MenuShop: ショップ表示クラス
 import MenuShop from './MenuShop'
+// MonsterFormation: モンスター編成表示クラス
+import MonsterFormation from './MonsterFormation'
 // GoldManager: ゴールド管理クラス
 import GoldManager from '../util/GoldManager'
 const SPEED = {
@@ -229,6 +231,15 @@ export default class UIScene extends Phaser.Scene {
     }
     this.showShopOverlay()
   }
+  
+  openMonsterFormation () {
+    // Vキーでのモンスター編成直接アクセス用
+    if (this.currentMonsterFormationOverlay) {
+      this.closeMonsterFormation()
+      return
+    }
+    this.showMonsterFormationOverlay()
+  }
   showInventoryOverlay () {
     // フルインベントリ表示 (MenuInventoryと同じ見た目)
     this.gameScene.blur(true)
@@ -247,7 +258,7 @@ export default class UIScene extends Phaser.Scene {
     this.inventoryCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
     this.inventoryCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
     this.inventoryCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
-    const sub = this.add.text(15, 11, t('ui.sub.close'), { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    const sub = this.add.text(15, 11, 'CLOSE', { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
     this.inventoryCloseButton.add(sub)
     this.inventoryCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
     this.inventoryCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
@@ -315,7 +326,7 @@ export default class UIScene extends Phaser.Scene {
     this.shopCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
     this.shopCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
     this.shopCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
-    const sub = this.add.text(15, 11, t('ui.sub.close'), { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    const sub = this.add.text(15, 11, 'CLOSE', { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
     this.shopCloseButton.add(sub)
     this.shopCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
     this.shopCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
@@ -363,6 +374,75 @@ export default class UIScene extends Phaser.Scene {
     if (this.shopEscKey) {
       this.shopEscKey.destroy()
       this.shopEscKey = null
+    }
+  }
+
+  showMonsterFormationOverlay () {
+    // モンスター編成画面表示
+    this.gameScene.blur(true)
+    this.gameScene.player.stopWalk()
+    this.scene.pause('Game')
+    
+    this.currentMonsterFormationOverlay = this.add.container(0, 0)
+    const bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x886644, 0.2).setOrigin(0, 0).setInteractive()
+    bg.blendMode = 1
+    const window = this.add.polygon(0, 0, [[0, 0], [(50).byRight, 0], [(150).byRight, (0).byBottom], [0, (0).byBottom]], config.COLORS.dark, 0.7).setOrigin(0, 0)
+    
+    // MonsterFormationを直接インスタンス化
+    this.monsterFormationContent = new MonsterFormation(this)
+    
+    // 閉じるボタン
+    this.monsterFormationCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
+    this.monsterFormationCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
+    this.monsterFormationCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
+    const sub = this.add.text(15, 11, 'CLOSE', { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    this.monsterFormationCloseButton.add(sub)
+    this.monsterFormationCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
+    this.monsterFormationCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
+    
+    this.monsterFormationCloseButton.setInteractive().on('pointerdown', this.closeMonsterFormation.bind(this))
+    
+    this.currentMonsterFormationOverlay.add([bg, window, this.monsterFormationContent, this.monsterFormationCloseButton])
+    
+    // Vキーで閉じる処理
+    this.monsterFormationCloseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V)
+    this.monsterFormationCloseKey.on('down', this.closeMonsterFormation.bind(this))
+    
+    // ESCキーでも閉じられるように
+    this.monsterFormationEscKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+    this.monsterFormationEscKey.on('down', this.closeMonsterFormation.bind(this))
+    
+    // アニメーション
+    fadeIn(this, bg)
+    slideIn(this, [this.monsterFormationCloseButton], { x: 100 })
+    slideIn(this, [window, this.monsterFormationContent], { x: -100 })
+  }
+
+  closeMonsterFormation () {
+    if (this.currentMonsterFormationOverlay) {
+      this.gameScene.blur(false)
+      this.scene.resume('Game')
+      
+      // アニメーション付きで閉じる
+      fadeOut(this, this.currentMonsterFormationOverlay.list[0])
+      slideOut(this, [this.monsterFormationCloseButton], { x: 100 })
+      slideOut(this, [this.currentMonsterFormationOverlay.list[1], this.monsterFormationContent], { x: -100 }).then(() => {
+        if (this.currentMonsterFormationOverlay) {
+          this.currentMonsterFormationOverlay.destroy()
+          this.currentMonsterFormationOverlay = null
+        }
+        if (this.monsterFormationContent) {
+          this.monsterFormationContent = null
+        }
+      })
+    }
+    if (this.monsterFormationCloseKey) {
+      this.monsterFormationCloseKey.destroy()
+      this.monsterFormationCloseKey = null
+    }
+    if (this.monsterFormationEscKey) {
+      this.monsterFormationEscKey.destroy()
+      this.monsterFormationEscKey = null
     }
   }
   talk (talks, option) {
@@ -607,6 +687,24 @@ export default class UIScene extends Phaser.Scene {
   getItemCount (itemId) {
     // 指定したアイテムの所持数を取得
     return this.storage.state.items.filter(v => v.item_id === itemId).length
+  }
+  increaseMonster (monsterId, announce = true) {
+    // モンスターを入手してセーブデータに追加するユーティリティ（1種類につき1体のみ）
+    const monsters = require('../data/monsters').default
+    const monster = monsters.find(v => v.id === monsterId)
+    if (!monster) return false
+    
+    // 既に所持している場合は追加しない
+    const existingMonster = this.storage.state.monsters.find(v => v.monster_id === monsterId)
+    if (existingMonster) {
+      if (announce) this.announce(`Already have ${monster.name}`)
+      return false
+    }
+    
+    const id = Math.max(...this.storage.state.monsters.map(v => v.id), 0) + 1
+    this.storage.state.monsters.push({ id, monster_id: monster.id })
+    if (announce) this.announce(`Got ${monster.name}!`)
+    return monster
   }
   missionUpdate (key, completed) {
     // ミッションの開始/完了状態をストレージに反映し、通知を表示

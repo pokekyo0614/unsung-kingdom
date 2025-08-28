@@ -118,7 +118,8 @@ export default class GameScene extends Phaser.Scene {
       F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F),
       Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
       X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X),
-      B: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B)
+      B: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B),
+      V: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -162,6 +163,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.B.isDown = false
       this.openShop()
+    }
+
+    // Vキーでモンスター編成画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.V.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.V.isDown = false
+      this.openMonsterFormation()
     }
 
     // WASD キー入力による直接移動制御
@@ -292,6 +300,11 @@ export default class GameScene extends Phaser.Scene {
   openShop () {
     this.player.stopWalk()
     this.ui.openShop()
+  }
+  
+  openMonsterFormation () {
+    this.player.stopWalk()
+    this.ui.openMonsterFormation()
   }
   getCamera () {
     const camera = this.cameras.main
@@ -433,6 +446,16 @@ export default class GameScene extends Phaser.Scene {
         this.ui.increaseItem(33) // 宝石の指輪
       }
       debugBox.appendChild(testItemButton)
+      
+      // Test monster button
+      const testMonsterButton = document.createElement('button')
+      testMonsterButton.innerText = 'Add Test Monsters'
+      testMonsterButton.onclick = () => {
+        this.ui.increaseMonster(3) // オーク
+        this.ui.increaseMonster(5) // フェニックス
+        this.ui.increaseMonster(6) // ドラゴン
+      }
+      debugBox.appendChild(testMonsterButton)
     })
   }
   tweetLost () {

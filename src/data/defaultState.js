@@ -19,6 +19,14 @@ const getInitialItems = () => {
     { id: 10, item_id: 41 } // リンゴ x2
   ]
 }
+const getInitialMonsters = () => {
+  // テスト用の初期モンスター（1種類につき1体のみ）
+  return [
+    { id: 1, monster_id: 1 }, // スライム
+    { id: 2, monster_id: 2 }, // ゴブリン
+    { id: 3, monster_id: 4 }  // スケルトン
+  ]
+}
 export default () => {
   return {
     map: 'room1',
@@ -67,6 +75,8 @@ export default () => {
     counter_delay: 1000,
     weapons: [],
     items: getInitialItems(),
+    monsters: getInitialMonsters(),
+    selectedMonsters: [1, 2, 4], // 編成中のモンスターID（最大3体）
     gold: 500,
     saved: null,
     sec: 0

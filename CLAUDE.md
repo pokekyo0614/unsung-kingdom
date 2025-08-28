@@ -80,6 +80,7 @@ The game uses a scene-based architecture:
 - Audio: Place files in `/public/audio/bgm/` or `/public/audio/se/`
 
 ### Testing
+- **No automated test framework** - Manual testing only
 - Use sample save data in `/sample_save_data/` to test specific game states
 - Chapter-specific saves available for each story section
 - Enable debug mode (M key) for additional testing features
@@ -89,6 +90,18 @@ The game uses a scene-based architecture:
 - Babel transpilation for cross-browser compatibility  
 - ESLint follows Standard style guide
 - NW.js builds target multiple desktop platforms
+- Sentry integration for error tracking and performance monitoring
+- Steam achievements and cloud save support via Greenworks
+
+## Documentation Files
+
+### Feature Requirements (Japanese)
+- `インベントリ画面要件.md` - Inventory screen specifications
+- `ショップ画面要件.md` - Shop screen specifications  
+- `ダンジョン画面要件.md` - Dungeon screen specifications
+
+### Code Documentation
+- `battle_js.md` - Detailed explanation of the Battle.js system and turn-based combat mechanics
 
 ## File Organization Patterns
 
