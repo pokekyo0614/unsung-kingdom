@@ -27,8 +27,19 @@ export default {
     const matilda = scene.map.getObjectById(10).setDisplayName(t('chara.matilda'))
     const soldier1 = scene.map.getObjectById(18).setDisplayName(t('chara.soldier')).setVisible(false)
     const soldier2 = scene.map.getObjectById(19).setDisplayName(t('chara.soldier')).setVisible(false)
+    const merchant = scene.map.getObjectById(41).setDisplayName(t('chara.merchant'))
     const area1 = scene.map.getObjectById(12)
-    events[scene.storage.state.chapter](scene, { amber, elliott, max, annabelle, matilda, area1, soldier1, soldier2 })
+    
+    // ショップNPCのイベント設定
+    merchant.setTapEvent(async () => {
+      await scene.talk([
+        { chara: merchant, text: t('townMerchant.greeting1') },
+        { chara: merchant, text: t('townMerchant.greeting2') }
+      ])
+      scene.ui.openShop()
+    })
+    
+    events[scene.storage.state.chapter](scene, { amber, elliott, max, annabelle, matilda, area1, soldier1, soldier2, merchant })
     if (scene.storage.state.chapter === 4) scene.map.rain()
     this.greetings = [
       { chara: amber, message: t('townGreeting.amber'), met: false },

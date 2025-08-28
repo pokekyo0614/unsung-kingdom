@@ -9,6 +9,10 @@ export const townGreeting4 = {
   amber: "This is awful...",
   matilda: "So scary..."
 }
+export const townMerchant = {
+  greeting1: "Welcome, traveler.",
+  greeting2: "Looking for anything? I have fine goods available."
+}
 export const townBoard = [
   "Local news is posted here.",
   `The ferocious monster "Rex Bear" is loose in the forest.  A reward for subduing it is posted.`,

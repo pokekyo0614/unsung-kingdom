@@ -2,6 +2,7 @@ import { roomBook, roomEv } from './room'
 import {
   townGreeting,
   townGreeting4,
+  townMerchant,
   townBoard,
   townCommon,
   townChapter0,
@@ -125,6 +126,7 @@ export default {
     max: '賞金稼ぎのマックス',
     annabelle: '宿屋のアナベル',
     matilda: '内気なマチルダ',
+    merchant: '商人',
     hunter: '狩猟家マシュー',
     zi: 'ズィ',
     mary: 'メアリー',
@@ -340,6 +342,7 @@ export default {
   roomEv,
   townGreeting,
   townGreeting4,
+  townMerchant,
   townBoard,
   townCommon,
   townChapter0,

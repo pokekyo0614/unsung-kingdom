@@ -8,6 +8,10 @@ export const townGreeting4 = {
   amber: '大変なことになったわ…',
   matilda: '怖いな…'
 }
+export const townMerchant = {
+  greeting1: 'いらっしゃいませ、旅人さん。',
+  greeting2: '何かお探しですか？良い品を揃えておりますよ。'
+}
 export const townBoard = [
   '市街についての案内が貼り出されている。',
   '森の凶暴なモンスター「レックスベア」の討伐報酬について貼り出されている。',

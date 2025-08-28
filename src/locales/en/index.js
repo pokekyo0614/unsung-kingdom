@@ -2,6 +2,7 @@ import { roomBook, roomEv } from './room'
 import {
   townGreeting,
   townGreeting4,
+  townMerchant,
   townBoard,
   townCommon,
   townChapter0,
@@ -150,6 +151,7 @@ export default {
     max: "Max",
     annabelle: "Annabelle",
     matilda: "Matilda",
+    merchant: "Merchant",
     hunter: "Hunter",
     zi: "Zi",
     mary: "Mary",
@@ -365,6 +367,7 @@ export default {
   roomEv,
   townGreeting,
   townGreeting4,
+  townMerchant,
   townBoard,
   townCommon,
   townChapter0,
