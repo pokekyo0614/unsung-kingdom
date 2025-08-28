@@ -27,6 +27,27 @@ const getInitialMonsters = () => {
     { id: 3, monster_id: 4 }  // スケルトン
   ]
 }
+
+const getInitialPlayerCards = () => {
+  // テスト用の初期主人公カード
+  return [
+    { id: 1, card_id: 31 }, // Crystal Sword
+    { id: 2, card_id: 32 }, // Fire Orb
+    { id: 3, card_id: 33 }, // Shield of Light
+    { id: 4, card_id: 35 }, // Healing Potion
+    { id: 5, card_id: 35 }, // Healing Potion x2
+    { id: 6, card_id: 41 }, // Lightning Strike
+    { id: 7, card_id: 43 }, // Water Barrier
+    { id: 8, card_id: 44 }, // Wind Slash
+    { id: 9, card_id: 44 }, // Wind Slash x2
+    { id: 10, card_id: 45 } // Shadow Bind
+  ]
+}
+
+const getInitialPlayerDeck = () => {
+  // デフォルトの15枚デッキ（カードIDの配列）
+  return [31, 32, 33, 35, 35, 41, 43, 44, 44, 45, 31, 32, 33, 41, 43]
+}
 export default () => {
   return {
     map: 'room1',
@@ -77,6 +98,8 @@ export default () => {
     items: getInitialItems(),
     monsters: getInitialMonsters(),
     selectedMonsters: [1, 2, 4], // 編成中のモンスターID（最大3体）
+    playerCards: getInitialPlayerCards(), // 主人公が所持しているカード
+    playerDeck: getInitialPlayerDeck(), // 編成した15枚のデッキ
     gold: 500,
     saved: null,
     sec: 0

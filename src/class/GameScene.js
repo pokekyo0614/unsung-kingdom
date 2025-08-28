@@ -119,7 +119,8 @@ export default class GameScene extends Phaser.Scene {
       Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
       X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X),
       B: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B),
-      V: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V)
+      V: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V),
+      K: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -170,6 +171,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.V.isDown = false
       this.openMonsterFormation()
+    }
+
+    // Kキーでデッキ編成画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.K.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.K.isDown = false
+      this.openDeckFormation()
     }
 
     // WASD キー入力による直接移動制御
@@ -305,6 +313,11 @@ export default class GameScene extends Phaser.Scene {
   openMonsterFormation () {
     this.player.stopWalk()
     this.ui.openMonsterFormation()
+  }
+  
+  openDeckFormation () {
+    this.player.stopWalk()
+    this.ui.openDeckFormation()
   }
   getCamera () {
     const camera = this.cameras.main

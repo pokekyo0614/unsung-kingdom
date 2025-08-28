@@ -45,6 +45,8 @@ import MenuInventory from './MenuInventory'
 import MenuShop from './MenuShop'
 // MonsterFormation: モンスター編成表示クラス
 import MonsterFormation from './MonsterFormation'
+// DeckFormation: デッキ編成表示クラス
+import DeckFormation from './DeckFormation'
 // GoldManager: ゴールド管理クラス
 import GoldManager from '../util/GoldManager'
 const SPEED = {
@@ -239,6 +241,15 @@ export default class UIScene extends Phaser.Scene {
       return
     }
     this.showMonsterFormationOverlay()
+  }
+  
+  openDeckFormation () {
+    // Kキーでのデッキ編成直接アクセス用
+    if (this.currentDeckFormationOverlay) {
+      this.closeDeckFormation()
+      return
+    }
+    this.showDeckFormationOverlay()
   }
   showInventoryOverlay () {
     // フルインベントリ表示 (MenuInventoryと同じ見た目)
@@ -443,6 +454,75 @@ export default class UIScene extends Phaser.Scene {
     if (this.monsterFormationEscKey) {
       this.monsterFormationEscKey.destroy()
       this.monsterFormationEscKey = null
+    }
+  }
+
+  showDeckFormationOverlay () {
+    // デッキ編成画面表示
+    this.gameScene.blur(true)
+    this.gameScene.player.stopWalk()
+    this.scene.pause('Game')
+    
+    this.currentDeckFormationOverlay = this.add.container(0, 0)
+    const bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x886644, 0.2).setOrigin(0, 0).setInteractive()
+    bg.blendMode = 1
+    
+    // DeckFormationを直接インスタンス化
+    this.deckFormationContent = new DeckFormation(this)
+    
+    // 閉じるボタン
+    this.deckFormationCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
+    this.deckFormationCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
+    this.deckFormationCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
+    const sub = this.add.text(15, 11, 'CLOSE', { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    this.deckFormationCloseButton.add(sub)
+    this.deckFormationCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
+    this.deckFormationCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
+    
+    this.deckFormationCloseButton.setInteractive().on('pointerdown', this.closeDeckFormation.bind(this))
+    
+    this.currentDeckFormationOverlay.add([bg, this.deckFormationContent.container, this.deckFormationCloseButton])
+    
+    // Kキーで閉じる処理
+    this.deckFormationCloseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K)
+    this.deckFormationCloseKey.on('down', this.closeDeckFormation.bind(this))
+    
+    // ESCキーでも閉じられるように
+    this.deckFormationEscKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+    this.deckFormationEscKey.on('down', this.closeDeckFormation.bind(this))
+    
+    // アニメーション
+    fadeIn(this, bg)
+    slideIn(this, [this.deckFormationCloseButton], { x: 100 })
+    slideIn(this, [this.deckFormationContent.container], { x: -100 })
+  }
+
+  closeDeckFormation () {
+    if (this.currentDeckFormationOverlay) {
+      this.gameScene.blur(false)
+      this.scene.resume('Game')
+      
+      // アニメーション付きで閉じる
+      fadeOut(this, this.currentDeckFormationOverlay.list[0])
+      slideOut(this, [this.deckFormationCloseButton], { x: 100 })
+      slideOut(this, [this.deckFormationContent.container], { x: -100 }).then(() => {
+        if (this.currentDeckFormationOverlay) {
+          this.currentDeckFormationOverlay.destroy()
+          this.currentDeckFormationOverlay = null
+        }
+        if (this.deckFormationContent) {
+          this.deckFormationContent.close()
+          this.deckFormationContent = null
+        }
+      })
+    }
+    if (this.deckFormationCloseKey) {
+      this.deckFormationCloseKey.destroy()
+      this.deckFormationCloseKey = null
+    }
+    if (this.deckFormationEscKey) {
+      this.deckFormationEscKey.destroy()
+      this.deckFormationEscKey = null
     }
   }
   talk (talks, option) {
@@ -705,6 +785,29 @@ export default class UIScene extends Phaser.Scene {
     this.storage.state.monsters.push({ id, monster_id: monster.id })
     if (announce) this.announce(`Got ${monster.name}!`)
     return monster
+  }
+
+  increasePlayerCard (cardId, count = 1, announce = true) {
+    // 主人公用カードを入手してセーブデータに追加するユーティリティ
+    const cards = require('../data/cards').default
+    const cardData = cards.find(v => v.id === cardId)
+    if (!cardData) return false
+    
+    for (let i = 0; i < count; i++) {
+      const id = Math.max(...this.storage.state.playerCards.map(v => v.id), 0) + 1
+      this.storage.state.playerCards.push({ id, card_id: cardData.id })
+    }
+    
+    if (announce) {
+      const message = count > 1 ? `Got ${cardData.name} x${count}!` : `Got ${cardData.name}!`
+      this.announce(message)
+    }
+    return cardData
+  }
+
+  getPlayerCardCount (cardId) {
+    // 指定したカードの所持数を取得
+    return this.storage.state.playerCards.filter(v => v.card_id === cardId).length
   }
   missionUpdate (key, completed) {
     // ミッションの開始/完了状態をストレージに反映し、通知を表示
