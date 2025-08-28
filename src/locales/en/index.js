@@ -300,7 +300,8 @@ export default {
       save: "Save",
       load: "Load",
       settings: "Settings",
-      battleResult: "Result"
+      battleResult: "Result",
+      shop: "Shop"
     },
     setting: {
       autoDetection: "Auto Detection",
@@ -324,7 +325,26 @@ export default {
     noItems: "No items in inventory",
     selectItemToView: "Select an item to view details",
     noDescription: "No description available",
-    pressXToClose: "Press X to close"
+    pressXToClose: "Press X to close",
+    shop: {
+      title: "Shop",
+      buy: "Buy",
+      sell: "Sell",
+      price: "Price",
+      sellPrice: "Sell Price",
+      quantity: "Quantity",
+      owned: "Owned",
+      total: "Total",
+      gold: "Gold",
+      notEnoughGold: "Not enough gold",
+      purchaseComplete: "Purchase completed",
+      sellComplete: "Sale completed",
+      selectItem: "Select an item",
+      confirmPurchase: "Purchase this item?",
+      confirmSell: "Sell this item?",
+      noSellableItems: "No sellable items",
+      cannotSellKeyItems: "Cannot sell key items"
+    }
   },
   missionStart: `"#{title}" Start`,
   missionComplete: `"#{title}" Complete`,

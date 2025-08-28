@@ -67,6 +67,7 @@ export default () => {
     counter_delay: 1000,
     weapons: [],
     items: getInitialItems(),
+    gold: 500,
     saved: null,
     sec: 0
   }

@@ -117,7 +117,8 @@ export default class GameScene extends Phaser.Scene {
       SHIFT: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
       F: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F),
       Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
-      X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X)
+      X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X),
+      B: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B)
     }
 
     // ----- 開発向けデバッグ入力を有効化 -----
@@ -154,6 +155,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.X.isDown = false
       this.openInventory()
+    }
+
+    // Bキーでショップ画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.B.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.B.isDown = false
+      this.openShop()
     }
 
     // WASD キー入力による直接移動制御
@@ -279,6 +287,11 @@ export default class GameScene extends Phaser.Scene {
   openInventory () {
     this.player.stopWalk()
     this.ui.openInventory()
+  }
+  
+  openShop () {
+    this.player.stopWalk()
+    this.ui.openShop()
   }
   getCamera () {
     const camera = this.cameras.main

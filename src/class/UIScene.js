@@ -41,6 +41,10 @@ import weapons from '../data/weapons'
 import items from '../data/items'
 // MenuInventory: インベントリ表示クラス
 import MenuInventory from './MenuInventory'
+// MenuShop: ショップ表示クラス
+import MenuShop from './MenuShop'
+// GoldManager: ゴールド管理クラス
+import GoldManager from '../util/GoldManager'
 const SPEED = {
   fast: 200,
   normal: 500,
@@ -65,6 +69,8 @@ export default class UIScene extends Phaser.Scene {
     this.setting = setting
     // AudioController: BGM/SE の統括（再生・割り込みなど）
     this.audio = new AudioController(this)
+    // GoldManager: ゴールド管理
+    this.goldManager = new GoldManager(this.storage)
     // 開発用: F12 でスクリーンショット
     this.input.keyboard.on('keydown_F12', e => {
       e.preventDefault()
@@ -214,6 +220,15 @@ export default class UIScene extends Phaser.Scene {
     }
     this.showInventoryOverlay()
   }
+  
+  openShop () {
+    // Bキーでのショップ直接アクセス用
+    if (this.currentShopOverlay) {
+      this.closeShop()
+      return
+    }
+    this.showShopOverlay()
+  }
   showInventoryOverlay () {
     // フルインベントリ表示 (MenuInventoryと同じ見た目)
     this.gameScene.blur(true)
@@ -279,6 +294,75 @@ export default class UIScene extends Phaser.Scene {
     if (this.inventoryEscKey) {
       this.inventoryEscKey.destroy()
       this.inventoryEscKey = null
+    }
+  }
+
+  showShopOverlay () {
+    // ショップ表示
+    this.gameScene.blur(true)
+    this.gameScene.player.stopWalk()
+    this.scene.pause('Game')
+    
+    this.currentShopOverlay = this.add.container(0, 0)
+    const bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x886644, 0.2).setOrigin(0, 0).setInteractive()
+    bg.blendMode = 1
+    const window = this.add.polygon(0, 0, [[0, 0], [(50).byRight, 0], [(150).byRight, (0).byBottom], [0, (0).byBottom]], config.COLORS.dark, 0.7).setOrigin(0, 0)
+    
+    // MenuShopを直接インスタンス化
+    this.shopContent = new MenuShop(this)
+    
+    // 閉じるボタン
+    this.shopCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
+    this.shopCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
+    this.shopCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
+    const sub = this.add.text(15, 11, t('ui.sub.close'), { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    this.shopCloseButton.add(sub)
+    this.shopCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
+    this.shopCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
+    
+    this.shopCloseButton.setInteractive().on('pointerdown', this.closeShop.bind(this))
+    
+    this.currentShopOverlay.add([bg, window, this.shopContent, this.shopCloseButton])
+    
+    // Bキーで閉じる処理
+    this.shopCloseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B)
+    this.shopCloseKey.on('down', this.closeShop.bind(this))
+    
+    // ESCキーでも閉じられるように
+    this.shopEscKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+    this.shopEscKey.on('down', this.closeShop.bind(this))
+    
+    // アニメーション
+    fadeIn(this, bg)
+    slideIn(this, [this.shopCloseButton], { x: 100 })
+    slideIn(this, [window, this.shopContent], { x: -100 })
+  }
+
+  closeShop () {
+    if (this.currentShopOverlay) {
+      this.gameScene.blur(false)
+      this.scene.resume('Game')
+      
+      // アニメーション付きで閉じる
+      fadeOut(this, this.currentShopOverlay.list[0])
+      slideOut(this, [this.shopCloseButton], { x: 100 })
+      slideOut(this, [this.currentShopOverlay.list[1], this.shopContent], { x: -100 }).then(() => {
+        if (this.currentShopOverlay) {
+          this.currentShopOverlay.destroy()
+          this.currentShopOverlay = null
+        }
+        if (this.shopContent) {
+          this.shopContent = null
+        }
+      })
+    }
+    if (this.shopCloseKey) {
+      this.shopCloseKey.destroy()
+      this.shopCloseKey = null
+    }
+    if (this.shopEscKey) {
+      this.shopEscKey.destroy()
+      this.shopEscKey = null
     }
   }
   talk (talks, option) {

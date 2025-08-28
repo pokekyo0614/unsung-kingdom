@@ -275,7 +275,8 @@ export default {
       save: 'セーブ',
       load: 'ロード',
       settings: '設定',
-      battleResult: '戦闘結果'
+      battleResult: '戦闘結果',
+      shop: 'ショップ'
     },
     setting: {
       autoDetection: '自動判定',
@@ -299,7 +300,26 @@ export default {
     noItems: 'アイテムを持っていません',
     selectItemToView: 'アイテムを選択して詳細を表示',
     noDescription: '説明がありません',
-    pressXToClose: 'Xキーで閉じる'
+    pressXToClose: 'Xキーで閉じる',
+    shop: {
+      title: 'ショップ',
+      buy: '購入',
+      sell: '売却',
+      price: '価格',
+      sellPrice: '売値',
+      quantity: '数量',
+      owned: '所持',
+      total: '合計',
+      gold: 'ゴールド',
+      notEnoughGold: 'ゴールドが足りません',
+      purchaseComplete: '購入しました',
+      sellComplete: '売却しました',
+      selectItem: 'アイテムを選択してください',
+      confirmPurchase: '購入しますか？',
+      confirmSell: '売却しますか？',
+      noSellableItems: '売却できるアイテムがありません',
+      cannotSellKeyItems: 'キーアイテムは売却できません'
+    }
   },
   missionStart: '『#{title}』を開始',
   missionComplete: '『#{title}』を完了',
