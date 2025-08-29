@@ -11,7 +11,7 @@ export default [
     icon: 'monster_slime',
     description: 'A basic gelatinous creature',
     cardPack: [1, 2, 3, 4, 5], // スライム専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'slime_resilience', // HP回復量+20%
     rarity: 'common'
   },
   {
@@ -21,7 +21,7 @@ export default [
     icon: 'monster_goblin',
     description: 'A cunning small humanoid',
     cardPack: [6, 7, 8, 9, 10], // ゴブリン専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'goblin_cunning', // カードドロー時に追加で1枚引く確率20%
     rarity: 'common'
   },
   {
@@ -31,7 +31,7 @@ export default [
     icon: 'monster_orc',
     description: 'A powerful warrior creature',
     cardPack: [11, 12, 13, 14, 15], // オーク専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'orc_strength', // 攻撃ダメージ+15%
     rarity: 'rare'
   },
   {
@@ -41,7 +41,7 @@ export default [
     icon: 'monster_skeleton',
     description: 'An undead bone warrior',
     cardPack: [16, 17, 18, 19, 20], // スケルトン専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'skeleton_bone_shield', // 受けるダメージ-10%
     rarity: 'common'
   },
   {
@@ -51,7 +51,7 @@ export default [
     icon: 'monster_phoenix',
     description: 'A legendary fire bird',
     cardPack: [21, 22, 23, 24, 25], // フェニックス専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'phoenix_rebirth', // HP50%以下で炎属性カード生成
     rarity: 'legendary'
   },
   {
@@ -61,7 +61,7 @@ export default [
     icon: 'monster_dragon',
     description: 'A mighty ancient dragon',
     cardPack: [26, 27, 28, 29, 30], // ドラゴン専用カードパック
-    passiveSkill: '', // 将来実装予定
+    passiveSkill: 'dragon_majesty', // 戦闘開始時エナジー+2
     rarity: 'legendary'
   }
 ]
