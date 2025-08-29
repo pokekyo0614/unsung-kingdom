@@ -110,3 +110,5 @@ The game uses a scene-based architecture:
 - Story events: `/src/event/[eventName].js`
 - Map logic: `/src/map/[mapName].js`
 - Translations: `/src/locales/[lang]/[section].js`
+
+オプショナルチェイニング演算子,スプレッド塩酸子は禁止。
