@@ -36,8 +36,7 @@ export default class DungeonScene extends Phaser.Scene {
       .setVisible(false)
       .on('click', () => {
         this.audio.se('click')
-        // TODO: Implement dungeon entry logic
-        this.ui.systemMessage(t('ui.notImplemented'))
+        this.startCardBattle()
       })
     this.add.existing(this.departButton)
 
@@ -168,5 +167,40 @@ export default class DungeonScene extends Phaser.Scene {
       // Return to GameScene with original data
       this.scene.start('Game', this.returnData)
     })
+  }
+
+  startCardBattle () {
+    if (!this.selectedDungeon) {
+      return
+    }
+
+    // 編成中のモンスター（現在のパーティ）を取得
+    const currentParty = this.storage.state.battlers || []
+
+    // 主人公のデッキを取得
+    const playerDeck = this.storage.state.playerDeck || []
+
+    // 編成されたモンスター（所持モンスターから、パーティに含まれていないもの）を取得
+    const ownedMonsters = this.storage.state.monsters || []
+    const partyMonsterIds = currentParty.map(battler => battler.monster_id).filter(Boolean)
+    const availableMonsters = ownedMonsters.filter(monster => 
+      !partyMonsterIds.includes(monster.monster_id)
+    )
+
+    // CardBattleSceneに送るデータを作成
+    const battleData = {
+      selectedDungeon: this.selectedDungeon,
+      party: currentParty,
+      playerDeck: playerDeck,
+      availableMonsters: availableMonsters,
+      returnData: this.returnData
+    }
+
+    // CardBattleSceneに遷移
+    this.scene.start('CardBattle', battleData)
+  }
+
+  get storage () {
+    return this.scene.get('Game').storage
   }
 }

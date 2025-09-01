@@ -7,6 +7,8 @@ import TitleScene from './class/TitleScene'
 import GameScene from './class/GameScene'
 import UIScene from './class/UIScene'
 import DungeonScene from './class/DungeonScene'
+import CardBattleScene from './class/CardBattleScene'
+import CardBattleResult from './class/CardBattleResult'
 import ArchiveManager from './class/ArchiveManager'
 import AppStorage from './class/AppStorage'
 import config from './data/config'
@@ -50,7 +52,7 @@ const option = {
   type: Phaser.AUTO,
   width: config.WIDTH,
   height: config.HEIGHT,
-  scene: [BootScene, TitleScene, GameScene, UIScene, DungeonScene],
+  scene: [BootScene, TitleScene, GameScene, UIScene, DungeonScene, CardBattleScene, CardBattleResult],
   parent: 'game',
   physics: {
     default: 'arcade',

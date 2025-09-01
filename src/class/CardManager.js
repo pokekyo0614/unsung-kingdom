@@ -1,0 +1,477 @@
+import config from '../data/config'
+import cards from '../data/cards'
+import monsters from '../data/monsters'
+import storage from '../data/storage'
+
+export default class CardManager {
+  constructor (scene) {
+    this.scene = scene
+    this.playerDeck = []
+    this.hand = []
+    this.discardPile = []
+    this.cardSlots = []
+    this.discardModal = null
+  }
+
+  // デッキをシャッフルするメソッド（Fisher-Yates shuffle）
+  shuffleDeck (deck) {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]]
+    }
+  }
+
+  // 捨て札からデッキを再生成する
+  reshuffleDeckFromDiscard () {
+    if (this.discardPile.length === 0) {
+      console.log('Warning: Both deck and discard pile are empty!')
+      return false
+    }
+    
+    console.log(`Reshuffling deck: Moving ${this.discardPile.length} cards from discard to deck`)
+    
+    // 捨て札の全カードをデッキに移動
+    this.playerDeck.push(...this.discardPile)
+    
+    // デッキをシャッフル
+    this.shuffleDeck(this.playerDeck)
+    
+    // 捨て札パイルをクリア
+    this.discardPile = []
+    
+    // UI表示を更新
+    this.updateDeckAndDiscardDisplay()
+    
+    return true
+  }
+  
+  // デッキと捨て札の表示を更新
+  updateDeckAndDiscardDisplay () {
+    if (this.scene.deckCountText) {
+      this.scene.deckCountText.setText(this.playerDeck.length.toString())
+    }
+    if (this.scene.discardCountText) {
+      this.scene.discardCountText.setText(this.discardPile.length.toString())
+    }
+  }
+
+  // 混合デッキを作成
+  createMixedDeck (party, playerDeck) {
+    // パーティの全モンスターのカードパックを集める
+    const allCards = [...playerDeck]
+    
+    console.log('Initial playerDeck length:', playerDeck.length)
+    console.log('Selected monster IDs from storage:', storage.state.selectedMonsters)
+    
+    // MonsterFormationで選択されたモンスターのIDからカードパックを取得
+    if (storage.state.selectedMonsters) {
+      storage.state.selectedMonsters.forEach(monsterId => {
+        const monster = monsters.find(m => m.id === monsterId)
+        if (monster && monster.cardPack) {
+          console.log('Adding cardPack from selected monster:', monster.name, monster.cardPack)
+          allCards.push(...monster.cardPack)
+        }
+      })
+    }
+    
+    console.log('Total cards before slice:', allCards.length)
+    const finalDeck = allCards.slice(0, 30)
+    console.log('Final deck length:', finalDeck.length)
+    
+    // 30枚に制限してシャッフル
+    this.shuffleDeck(finalDeck)
+    this.playerDeck = finalDeck
+    return finalDeck
+  }
+
+  // カードスロットを初期化
+  initializeCardSlots (cardSlots) {
+    this.cardSlots = cardSlots
+  }
+
+  // カードを引くメソッド
+  // カードを引くメソッド
+  drawCards (count) {
+    let drawn = 0
+    
+    for (let i = 0; i < count; i++) {
+      // デッキが空になった場合、捨て札から再生成を試行
+      if (this.playerDeck.length === 0) {
+        if (!this.reshuffleDeckFromDiscard()) {
+          // 捨て札も空の場合は処理を終了
+          break
+        }
+      }
+      
+      // デッキからカードを引く
+      if (this.playerDeck.length > 0) {
+        const drawnCardId = this.playerDeck.pop()
+        const cardData = cards.find(card => card.id === drawnCardId)
+        this.hand.push(cardData)
+        
+        // カードスロットにカードを配置（最初の5枚のみ）
+        if (drawn < 5 && this.cardSlots[drawn] && cardData) {
+          this.displayCardInSlot(cardData, drawn)
+        }
+        
+        drawn++
+      } else {
+        break
+      }
+    }
+    
+    // デッキ残り枚数を更新
+    this.updateDeckAndDiscardDisplay()
+  }
+
+  // カードスロットにカードを表示するメソッド
+  displayCardInSlot (card, slotIndex) {
+    const slot = this.cardSlots[slotIndex]
+    if (slot && card) {
+      // 既存のカード表示をクリア
+      this.clearCardSlot(slotIndex)
+      
+      // カードの背景
+      const cardBg = this.scene.add.rectangle(slot.x, slot.y, 78, 118, 0x333333, 1)
+      cardBg.setStrokeStyle(2, 0xcccccc)
+      cardBg.setInteractive()
+      
+      // カードのコスト表示（左上）
+      let costBg, costDisplay
+      if (card.cost !== undefined) {
+        costBg = this.scene.add.circle(slot.x - 30, slot.y - 50, 12, 0x0066cc, 1)
+        costDisplay = this.scene.add.text(slot.x - 30, slot.y - 50, card.cost.toString(), {
+          fontSize: 12,
+          fontFamily: config.FONTS.UI,
+          fill: config.COLORS.white.toColorString
+        }).setOrigin(0.5, 0.5)
+      }
+      
+      // カードの名前表示
+      const cardName = this.scene.add.text(slot.x, slot.y - 10, card.name || 'Unknown Card', {
+        fontSize: 10,
+        fontFamily: config.FONTS.UI,
+        fill: config.COLORS.white.toColorString,
+        wordWrap: { width: 70, useAdvancedWrap: true }
+      }).setOrigin(0.5, 0.5)
+      
+      // ダメージ値表示（攻撃系カードの場合）
+      let damageDisplay
+      if (card.damage > 0) {
+        damageDisplay = this.scene.add.text(slot.x, slot.y + 20, `DMG: ${card.damage}`, {
+          fontSize: 8,
+          fontFamily: config.FONTS.UI,
+          fill: config.COLORS.white.toColorString
+        }).setOrigin(0.5, 0.5)
+      }
+      
+      // 属性表示（色で表現）
+      let elementColor = 0x888888 // デフォルト色
+      switch (card.element) {
+        case 'fire': elementColor = 0xff4444; break
+        case 'water': elementColor = 0x4444ff; break
+        case 'earth': elementColor = 0x44aa44; break
+        case 'air': elementColor = 0xaaaaff; break
+        case 'light': elementColor = 0xffffaa; break
+        case 'dark': elementColor = 0x444444; break
+      }
+      
+      const elementIndicator = this.scene.add.rectangle(slot.x + 30, slot.y - 50, 8, 8, elementColor, 1)
+      
+      // カードスロット情報を保存（クリック処理用）
+      if (!this.cardSlots[slotIndex].cardObjects) {
+        this.cardSlots[slotIndex].cardObjects = []
+      }
+      this.cardSlots[slotIndex].cardObjects = [cardBg, costBg, costDisplay, cardName, damageDisplay, elementIndicator].filter(obj => obj)
+      
+      // カードクリックイベント
+      cardBg.on('pointerdown', () => {
+        this.onCardClick(slotIndex, card)
+      })
+      
+      // ホバーエフェクト
+      cardBg.on('pointerover', () => {
+        if (this.canPlayCard(card)) {
+          cardBg.setFillStyle(0xaaaaaa)
+        }
+      })
+      
+      cardBg.on('pointerout', () => {
+        cardBg.setFillStyle(0x333333)
+      })
+      
+      // エナジー不足の場合は暗く表示
+      if (!this.canPlayCard(card)) {
+        this.cardSlots[slotIndex].cardObjects.forEach(obj => {
+          if (obj) obj.setAlpha(0.5)
+        })
+      }
+    }
+  }
+
+  // カードスロットをクリアするメソッド
+  clearCardSlot (slotIndex) {
+    if (this.cardSlots[slotIndex].cardObjects) {
+      this.cardSlots[slotIndex].cardObjects.forEach(obj => {
+        if (obj) obj.destroy()
+      })
+      this.cardSlots[slotIndex].cardObjects = []
+    }
+  }
+
+  // カードがプレイ可能かチェック
+  canPlayCard (card) {
+    return this.scene.currentEnergy >= card.cost
+  }
+
+  // カードクリック時の処理
+  onCardClick (slotIndex, card) {
+    if (!this.canPlayCard(card)) {
+      return // エナジー不足の場合は何もしない
+    }
+    
+    this.playCard(slotIndex, card)
+  }
+
+  // カードをプレイする処理
+  playCard (slotIndex, card) {
+    // エナジーを消費
+    this.scene.currentEnergy -= card.cost
+    this.scene.updateEnergyDisplay()
+    
+    // 手札からカードを除去
+    this.hand[slotIndex] = null
+    
+    // カードスロットから視覚的に削除
+    this.clearCardSlot(slotIndex)
+    
+    // 捨て札パイルに追加
+    this.discardPile.push(card)
+    this.updateDiscardDisplay()
+    
+    // ダメージ処理
+    if (card.damage > 0) {
+      this.scene.enemyManager.dealDamageToLowestHPEnemy(card.damage)
+    }
+    
+    // 全カードスロットの表示を更新（エナジー不足チェック）
+    this.refreshAllCardSlots()
+  }
+
+  // 捨て札パイル表示を更新
+  // 捨て札パイル表示を更新（後方互換性のため残す）
+  updateDiscardDisplay () {
+    this.updateDeckAndDiscardDisplay()
+  }
+
+  // 全カードスロットの表示を更新
+  refreshAllCardSlots () {
+    for (let i = 0; i < this.hand.length; i++) {
+      if (this.hand[i]) {
+        // エナジー不足チェックして表示を更新
+        if (this.cardSlots[i].cardObjects) {
+          const canPlay = this.canPlayCard(this.hand[i])
+          this.cardSlots[i].cardObjects.forEach(obj => {
+            if (obj) {
+              obj.setAlpha(canPlay ? 1 : 0.5)
+            }
+          })
+        }
+      }
+    }
+  }
+
+  // 手札が5枚になるまでカードを引く
+  // 手札が5枚になるまでカードを引く
+  drawToFiveCards () {
+    const currentHandSize = this.hand.filter(card => card !== null).length
+    const cardsToDraw = Math.max(0, 5 - currentHandSize)
+    
+    for (let i = 0; i < cardsToDraw; i++) {
+      // デッキが空になった場合、捨て札から再生成を試行
+      if (this.playerDeck.length === 0) {
+        if (!this.reshuffleDeckFromDiscard()) {
+          // 捨て札も空の場合は処理を終了
+          break
+        }
+      }
+      
+      if (this.playerDeck.length > 0) {
+        // 空いているスロットを見つける
+        const emptySlotIndex = this.hand.findIndex(card => card === null)
+        if (emptySlotIndex !== -1) {
+          const drawnCardId = this.playerDeck.pop()
+          const cardData = cards.find(card => card.id === drawnCardId)
+          this.hand[emptySlotIndex] = cardData
+          
+          // カードスロットに表示
+          if (cardData) {
+            this.displayCardInSlot(cardData, emptySlotIndex)
+          }
+        }
+      } else {
+        break
+      }
+    }
+    
+    // デッキと捨て札の表示を更新
+    this.updateDeckAndDiscardDisplay()
+    
+    // 全カードスロットの表示を更新
+    this.refreshAllCardSlots()
+  }
+
+  // 捨て札一覧を表示
+  showDiscardPile () {
+    if (this.discardPile.length === 0) {
+      return // 捨て札が空の場合は何もしない
+    }
+    
+    if (this.discardModal) {
+      return // 既に表示中の場合は何もしない
+    }
+    
+    // モーダル背景
+    const modalBg = this.scene.add.rectangle(config.WIDTH / 2, config.HEIGHT / 2, config.WIDTH, config.HEIGHT, 0x000000, 0.7)
+    modalBg.setInteractive()
+    
+    // モーダルウィンドウ
+    const modalWidth = Math.min(config.WIDTH - 100, 800)
+    const modalHeight = Math.min(config.HEIGHT - 100, 600)
+    const modal = this.scene.add.rectangle(config.WIDTH / 2, config.HEIGHT / 2, modalWidth, modalHeight, 0x333333, 1)
+    modal.setStrokeStyle(4, 0xcccccc)
+    
+    // タイトル
+    const title = this.scene.add.text(config.WIDTH / 2, config.HEIGHT / 2 - modalHeight / 2 + 40, `捨て札 (${this.discardPile.length}枚)`, {
+      fontSize: 24,
+      fontFamily: config.FONTS.UI,
+      fill: config.COLORS.white.toColorString
+    }).setOrigin(0.5, 0.5)
+    
+    // 閉じるボタン
+    const closeButton = this.scene.add.rectangle(config.WIDTH / 2 + modalWidth / 2 - 30, config.HEIGHT / 2 - modalHeight / 2 + 30, 40, 40, 0x666666, 1)
+    closeButton.setStrokeStyle(2, 0xaaaaaa)
+    closeButton.setInteractive()
+    
+    const closeButtonText = this.scene.add.text(closeButton.x, closeButton.y, 'X', {
+      fontSize: 20,
+      fontFamily: config.FONTS.UI,
+      fill: config.COLORS.white.toColorString
+    }).setOrigin(0.5, 0.5)
+    
+    // カード一覧表示エリア
+    const cardListArea = {
+      x: config.WIDTH / 2 - modalWidth / 2 + 20,
+      y: config.HEIGHT / 2 - modalHeight / 2 + 80,
+      width: modalWidth - 40,
+      height: modalHeight - 120
+    }
+    
+    // カード表示
+    const cardsPerRow = Math.floor(cardListArea.width / 90)
+    const cardObjects = []
+    
+    this.discardPile.forEach((card, index) => {
+      const row = Math.floor(index / cardsPerRow)
+      const col = index % cardsPerRow
+      const cardX = cardListArea.x + (col * 90) + 45
+      const cardY = cardListArea.y + (row * 130) + 60
+      
+      // カード背景
+      const cardBg = this.scene.add.rectangle(cardX, cardY, 80, 120, 0x444444, 1)
+      cardBg.setStrokeStyle(2, 0x888888)
+      
+      // コスト表示
+      let costBg, costDisplay
+      if (card.cost !== undefined) {
+        costBg = this.scene.add.circle(cardX - 30, cardY - 50, 12, 0x0066cc, 1)
+        costDisplay = this.scene.add.text(cardX - 30, cardY - 50, card.cost.toString(), {
+          fontSize: 12,
+          fontFamily: config.FONTS.UI,
+          fill: config.COLORS.white.toColorString
+        }).setOrigin(0.5, 0.5)
+      }
+      
+      // カード名
+      const cardName = this.scene.add.text(cardX, cardY - 20, card.name || 'Unknown Card', {
+        fontSize: 9,
+        fontFamily: config.FONTS.UI,
+        fill: config.COLORS.white.toColorString,
+        wordWrap: { width: 70, useAdvancedWrap: true }
+      }).setOrigin(0.5, 0.5)
+      
+      // ダメージ表示
+      let damageDisplay
+      if (card.damage > 0) {
+        damageDisplay = this.scene.add.text(cardX, cardY + 10, `DMG: ${card.damage}`, {
+          fontSize: 8,
+          fontFamily: config.FONTS.UI,
+          fill: config.COLORS.white.toColorString
+        }).setOrigin(0.5, 0.5)
+      }
+      
+      // 属性表示
+      let elementColor = 0x888888
+      switch (card.element) {
+        case 'fire': elementColor = 0xff4444; break
+        case 'water': elementColor = 0x4444ff; break
+        case 'earth': elementColor = 0x44aa44; break
+        case 'air': elementColor = 0xaaaaff; break
+        case 'light': elementColor = 0xffffaa; break
+        case 'dark': elementColor = 0x444444; break
+      }
+      
+      const elementIndicator = this.scene.add.rectangle(cardX + 30, cardY - 50, 8, 8, elementColor, 1)
+      
+      cardObjects.push(cardBg, costBg, costDisplay, cardName, damageDisplay, elementIndicator)
+    })
+    
+    // モーダル情報を保存
+    this.discardModal = {
+      background: modalBg,
+      window: modal,
+      title: title,
+      closeButton: closeButton,
+      closeButtonText: closeButtonText,
+      cardObjects: cardObjects.filter(obj => obj)
+    }
+    
+    // 閉じるボタンのイベント
+    closeButton.on('pointerdown', () => {
+      this.hideDiscardPile()
+    })
+    
+    // 背景クリックで閉じる
+    modalBg.on('pointerdown', () => {
+      this.hideDiscardPile()
+    })
+    
+    // ホバーエフェクト
+    closeButton.on('pointerover', () => {
+      closeButton.setFillStyle(0xaaaaaa)
+    })
+    
+    closeButton.on('pointerout', () => {
+      closeButton.setFillStyle(0x666666)
+    })
+  }
+
+  // 捨て札一覧を非表示
+  hideDiscardPile () {
+    if (!this.discardModal) {
+      return
+    }
+    
+    // モーダルのすべての要素を削除
+    this.discardModal.background.destroy()
+    this.discardModal.window.destroy()
+    this.discardModal.title.destroy()
+    this.discardModal.closeButton.destroy()
+    this.discardModal.closeButtonText.destroy()
+    this.discardModal.cardObjects.forEach(obj => {
+      if (obj) obj.destroy()
+    })
+    
+    this.discardModal = null
+  }
+}

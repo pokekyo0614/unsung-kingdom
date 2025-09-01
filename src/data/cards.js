@@ -1,3 +1,5 @@
+import t from '../locales/t'
+
 // カードデータ
 // 各カードは名前、属性、コスト、ダメージ、特殊効果、分類、説明文で構成される
 // 現在はモック用に特殊効果は空文字
@@ -24,184 +26,184 @@ export default [
   // スライム専用カードパック (ID: 1-5)
   {
     id: 1,
-    name: 'Slime Attack',
+    name: t('card.slimeAttack'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 1,
     damage: 15,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'A basic slime attack',
+    description: t('card.slimeAttackDesc'),
     icon: 'card_slime_attack'
   },
   {
     id: 2,
-    name: 'Slime Bounce',
+    name: t('card.slimeBounce'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 2,
     damage: 10,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Bounce attack with recoil',
+    description: t('card.slimeBounceDesc'),
     icon: 'card_slime_bounce'
   },
   {
     id: 3,
-    name: 'Slime Heal',
+    name: t('card.slimeHeal'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 2,
-    damage: 0,
+    damage: 5,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Restore health with slime',
+    description: t('card.slimeHealDesc'),
     icon: 'card_slime_heal'
   },
   {
     id: 4,
-    name: 'Slime Split',
+    name: t('card.slimeSplit'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 3,
     damage: 8,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Split into multiple attacks',
+    description: t('card.slimeSplitDesc'),
     icon: 'card_slime_split'
   },
   {
     id: 5,
-    name: 'Slime Shield',
+    name: t('card.slimeShield'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 1,
-    damage: 0,
+    damage: 5,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Create a protective barrier',
+    description: t('card.slimeShieldDesc'),
     icon: 'card_slime_shield'
   },
 
   // ゴブリン専用カードパック (ID: 6-10)
   {
     id: 6,
-    name: 'Goblin Stab',
+    name: t('card.goblinStab'),
     element: CARD_ELEMENTS.EARTH,
     cost: 2,
     damage: 20,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Quick stabbing attack',
+    description: t('card.goblinStabDesc'),
     icon: 'card_goblin_stab'
   },
   {
     id: 7,
-    name: 'Goblin Sneak',
+    name: t('card.goblinSneak'),
     element: CARD_ELEMENTS.DARK,
     cost: 3,
     damage: 25,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Stealth attack from shadows',
+    description: t('card.goblinSneakDesc'),
     icon: 'card_goblin_sneak'
   },
   {
     id: 8,
-    name: 'Goblin Throw',
+    name: t('card.goblinThrow'),
     element: CARD_ELEMENTS.EARTH,
     cost: 1,
     damage: 12,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Throw a projectile',
+    description: t('card.goblinThrowDesc'),
     icon: 'card_goblin_throw'
   },
   {
     id: 9,
-    name: 'Goblin Trap',
+    name: t('card.goblinTrap'),
     element: CARD_ELEMENTS.DARK,
     cost: 2,
-    damage: 0,
+    damage: 8,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Set a cunning trap',
+    description: t('card.goblinTrapDesc'),
     icon: 'card_goblin_trap'
   },
   {
     id: 10,
-    name: 'Goblin Rage',
+    name: t('card.goblinRage'),
     element: CARD_ELEMENTS.FIRE,
     cost: 3,
-    damage: 0,
+    damage: 15,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Increase attack power',
+    description: t('card.goblinRageDesc'),
     icon: 'card_goblin_rage'
   },
 
   // オーク専用カードパック (ID: 11-15)
   {
     id: 11,
-    name: 'Orc Smash',
+    name: t('card.orcSmash'),
     element: CARD_ELEMENTS.EARTH,
     cost: 3,
     damage: 35,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Powerful smashing attack',
+    description: t('card.orcSmashDesc'),
     icon: 'card_orc_smash'
   },
   {
     id: 12,
-    name: 'Orc Charge',
+    name: t('card.orcCharge'),
     element: CARD_ELEMENTS.FIRE,
     cost: 4,
     damage: 40,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Charging attack with momentum',
+    description: t('card.orcChargeDesc'),
     icon: 'card_orc_charge'
   },
   {
     id: 13,
-    name: 'Orc Roar',
+    name: t('card.orcRoar'),
     element: CARD_ELEMENTS.EARTH,
     cost: 2,
-    damage: 0,
+    damage: 10,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Intimidating battle cry',
+    description: t('card.orcRoarDesc'),
     icon: 'card_orc_roar'
   },
   {
     id: 14,
-    name: 'Orc Cleave',
+    name: t('card.orcCleave'),
     element: CARD_ELEMENTS.FIRE,
     cost: 3,
     damage: 30,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Wide sweeping attack',
+    description: t('card.orcCleaveDesc'),
     icon: 'card_orc_cleave'
   },
   {
     id: 15,
-    name: 'Orc Defend',
+    name: t('card.orcDefend'),
     element: CARD_ELEMENTS.EARTH,
     cost: 2,
-    damage: 0,
+    damage: 8,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Defensive stance',
+    description: t('card.orcDefendDesc'),
     icon: 'card_orc_defend'
   },
 
   // スケルトン専用カードパック (ID: 16-20)
   {
     id: 16,
-    name: 'Skeleton Strike',
+    name: t('card.skeletonStrike'),
     element: CARD_ELEMENTS.DARK,
     cost: 2,
     damage: 18,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
-    description: 'Bone weapon attack',
+    description: t('card.skeletonStrikeDesc'),
     icon: 'card_skeleton_strike'
   },
   {
@@ -209,7 +211,7 @@ export default [
     name: t('card.skeletonCurse'),
     element: CARD_ELEMENTS.DARK,
     cost: 3,
-    damage: 0,
+    damage: 12,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.skeletonCurseDesc'),
@@ -231,7 +233,7 @@ export default [
     name: t('card.skeletonRegenerate'),
     element: CARD_ELEMENTS.DARK,
     cost: 4,
-    damage: 0,
+    damage: 20,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.skeletonRegenerateDesc'),
@@ -242,7 +244,7 @@ export default [
     name: t('card.skeletonFear'),
     element: CARD_ELEMENTS.DARK,
     cost: 2,
-    damage: 0,
+    damage: 6,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.skeletonFearDesc'),
@@ -266,7 +268,7 @@ export default [
     name: t('card.phoenixRebirth'),
     element: CARD_ELEMENTS.LIGHT,
     cost: 5,
-    damage: 0,
+    damage: 25,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.phoenixRebirthDesc'),
@@ -277,7 +279,7 @@ export default [
     name: t('card.phoenixHeal'),
     element: CARD_ELEMENTS.LIGHT,
     cost: 3,
-    damage: 0,
+    damage: 15,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.phoenixHealDesc'),
@@ -299,7 +301,7 @@ export default [
     name: t('card.phoenixBless'),
     element: CARD_ELEMENTS.LIGHT,
     cost: 2,
-    damage: 0,
+    damage: 8,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.phoenixBlessDesc'),
@@ -345,7 +347,7 @@ export default [
     name: t('card.dragonRoar'),
     element: CARD_ELEMENTS.FIRE,
     cost: 3,
-    damage: 0,
+    damage: 20,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.dragonRoarDesc'),
@@ -356,7 +358,7 @@ export default [
     name: t('card.dragonScale'),
     element: CARD_ELEMENTS.EARTH,
     cost: 4,
-    damage: 0,
+    damage: 15,
     type: CARD_TYPES.MONSTER,
     effect: '', // 将来実装予定
     description: t('card.dragonScaleDesc'),
@@ -366,114 +368,114 @@ export default [
   // 主人公専用カード - アーティファクト (ID: 31-40)
   {
     id: 31,
-    name: 'Crystal Sword',
+    name: t('card.crystalSword'),
     element: CARD_ELEMENTS.LIGHT,
     cost: 2,
     damage: 25,
     type: CARD_TYPES.ARTIFACT,
     effect: '',
-    description: 'A sword made of pure crystal',
+    description: t('card.crystalSwordDesc'),
     icon: 'card_crystal_sword'
   },
   {
     id: 32,
-    name: 'Fire Orb',
+    name: t('card.fireOrb'),
     element: CARD_ELEMENTS.FIRE,
     cost: 3,
     damage: 35,
     type: CARD_TYPES.ARTIFACT,
     effect: '',
-    description: 'An orb containing fire magic',
+    description: t('card.fireOrbDesc'),
     icon: 'card_fire_orb'
   },
   {
     id: 33,
-    name: 'Shield of Light',
+    name: t('card.shieldOfLight'),
     element: CARD_ELEMENTS.LIGHT,
     cost: 2,
-    damage: 0,
+    damage: 10,
     type: CARD_TYPES.ARTIFACT,
     effect: '',
-    description: 'A protective shield of light',
+    description: t('card.shieldOfLightDesc'),
     icon: 'card_shield_light'
   },
   {
     id: 34,
-    name: 'Magic Staff',
+    name: t('card.magicStaff'),
     element: CARD_ELEMENTS.NEUTRAL,
     cost: 4,
     damage: 40,
     type: CARD_TYPES.ARTIFACT,
     effect: '',
-    description: 'A staff that amplifies magic power',
+    description: t('card.magicStaffDesc'),
     icon: 'card_magic_staff'
   },
   {
     id: 35,
-    name: 'Healing Potion',
+    name: t('card.healingPotion'),
     element: CARD_ELEMENTS.WATER,
     cost: 1,
-    damage: 0,
+    damage: 5,
     type: CARD_TYPES.ARTIFACT,
     effect: '',
-    description: 'Restores health when used',
+    description: t('card.healingPotionDesc'),
     icon: 'card_healing_potion'
   },
 
   // 主人公専用カード - ブレイヴ (ID: 41-45)
   {
     id: 41,
-    name: 'Lightning Strike',
+    name: t('card.lightningStrike'),
     element: CARD_ELEMENTS.AIR,
     cost: 3,
     damage: 30,
     type: CARD_TYPES.BRAVE,
     effect: '',
-    description: 'A powerful lightning attack',
+    description: t('card.lightningStrikeDesc'),
     icon: 'card_lightning_strike'
   },
   {
     id: 42,
-    name: 'Earth Quake',
+    name: t('card.earthQuake'),
     element: CARD_ELEMENTS.EARTH,
     cost: 4,
     damage: 45,
     type: CARD_TYPES.BRAVE,
     effect: '',
-    description: 'Shake the ground with great force',
+    description: t('card.earthQuakeDesc'),
     icon: 'card_earthquake'
   },
   {
     id: 43,
-    name: 'Water Barrier',
+    name: t('card.waterBarrier'),
     element: CARD_ELEMENTS.WATER,
     cost: 2,
-    damage: 0,
+    damage: 8,
     type: CARD_TYPES.BRAVE,
     effect: '',
-    description: 'Create a protective water barrier',
+    description: t('card.waterBarrierDesc'),
     icon: 'card_water_barrier'
   },
   {
     id: 44,
-    name: 'Wind Slash',
+    name: t('card.windSlash'),
     element: CARD_ELEMENTS.AIR,
     cost: 2,
     damage: 20,
     type: CARD_TYPES.BRAVE,
     effect: '',
-    description: 'A swift wind-based attack',
+    description: t('card.windSlashDesc'),
     icon: 'card_wind_slash'
   },
   {
     id: 45,
-    name: 'Shadow Bind',
+    name: t('card.shadowBind'),
     element: CARD_ELEMENTS.DARK,
     cost: 3,
-    damage: 0,
+    damage: 12,
     type: CARD_TYPES.BRAVE,
     effect: '',
-    description: 'Bind enemy with shadows',
+    description: t('card.shadowBindDesc'),
     icon: 'card_shadow_bind'
   }
 ]

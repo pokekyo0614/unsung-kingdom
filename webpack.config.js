@@ -15,7 +15,6 @@ module.exports = (_env, argv) => ({
   entry: {
     app: './src/index.js',
     // guide: './src/guide.js',
-    vendor: ['phaser']
   },
   output: {
     path: path.resolve(__dirname, 'public/js'),
