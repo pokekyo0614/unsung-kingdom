@@ -22,9 +22,10 @@ const getInitialItems = () => {
 const getInitialMonsters = () => {
   // テスト用の初期モンスター（1種類につき1体のみ）
   return [
-    { id: 1, monster_id: 1 }, // スライム
-    { id: 2, monster_id: 2 }, // ゴブリン
-    { id: 3, monster_id: 4 }  // スケルトン
+    { id: 1, monster_id: 1, level: 1 }, // スライム
+    { id: 2, monster_id: 2, level: 1 }, // ゴブリン
+    { id: 3, monster_id: 4, level: 1 }, // スケルトン
+    { id: 4, monster_id: 7, level: 1 }  // ビリケツ
   ]
 }
 
@@ -97,7 +98,7 @@ export default () => {
     weapons: [],
     items: getInitialItems(),
     monsters: getInitialMonsters(),
-    selectedMonsters: [1, 2, 4], // 編成中のモンスターID（最大3体）
+    selectedMonsters: [1, 2, 7], // 編成中のモンスターID（最大3体） - ビリケツを追加
     playerCards: getInitialPlayerCards(), // 主人公が所持しているカード
     playerDeck: getInitialPlayerDeck(), // 編成した15枚のデッキ
     gold: 500,

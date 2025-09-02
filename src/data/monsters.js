@@ -2,66 +2,153 @@
 // 各モンスターは1種類につき1体のみ所持可能
 // cardPack: そのモンスターが持つ5枚のカードのID配列
 // passiveSkill: パッシブスキル（現在はモック用に空文字）
+// element: モンスターの属性
 
-export default [
+import { ELEMENTS } from './elements'
+
+// レベル別カードパック取得関数
+export function getMonsterCardPack(monsterId, level) {
+  // ビリケツ(ID: 7)のレベル別カードパック
+  if (monsterId === 7) {
+    if (level >= 10) {
+      // レベル10: 全カード最終進化
+      return [53, 53, 54, 55, 56] // チェインライトニング×2、サンダーストーム、ボルトストライク、ライトニングフィールド
+    } else if (level >= 9) {
+      // レベル9: サンダー→ライトニング、バチバチ→エレクトリック
+      return [50, 50, 51, 52, 56] // スパーク×2、ライトニング、エレクトリック、ライトニングフィールド
+    } else if (level >= 6) {
+      // レベル6: ビリビリ→スパーク
+      return [50, 50, 47, 48, 49] // スパーク×2、サンダー、バチバチ、サンダーブレス
+    } else {
+      // レベル1-5: 基本カード
+      return [46, 46, 47, 48, 49] // ビリビリ×2、サンダー、バチバチ、サンダーブレス
+    }
+  }
+  
+  // 他のモンスターは従来通り固定カードパック
+  const monster = monstersData.find(m => m.id === monsterId)
+  return monster ? monster.cardPack : []
+}
+
+// レベル別ステータス取得関数
+export function getMonsterStats(monsterId, level) {
+  // ビリケツ(ID: 7)のレベル別ステータス
+  if (monsterId === 7) {
+    const hpByLevel = {
+      1: 60, 2: 70, 3: 80, 4: 90, 5: 100,
+      6: 110, 7: 120, 8: 130, 9: 140, 10: 150
+    }
+    
+    // レベル別パッシブスキル説明
+    const passiveSkillsByLevel = {
+      1: 'ボスフロアでカード威力+10',
+      2: 'ボスフロアでカード威力+12',
+      3: 'ボスフロアでカード威力+15',
+      4: 'ボスフロアでカード威力+15、ターン開始時エナジー+1',
+      5: 'ボスフロアでカード威力+18、ターン開始時エナジー+1',
+      6: 'ボスフロアでカード威力+20、ターン開始時エナジー+1',
+      7: 'ボスフロアでカード威力+20、ターン開始時エナジー+1、カードプレイ時カードドロー',
+      8: 'ボスフロアでカード威力+25、ターン開始時エナジー+1、カードプレイ時カードドロー',
+      9: 'ボスフロアでカード威力+25、ターン開始時エナジー+1、カードプレイ時カードドロー',
+      10: '【覚醒】ボスフロアでカード威力+30、ターン開始時エナジー+2、カードプレイ時カードドロー'
+    }
+    
+    return {
+      hp: hpByLevel[level] || 60,
+      passiveSkill: passiveSkillsByLevel[level] || passiveSkillsByLevel[1]
+    }
+  }
+  
+  // 他のモンスターは従来通り
+  const monster = monstersData.find(m => m.id === monsterId)
+  return monster ? { hp: monster.hp, passiveSkill: monster.passiveSkill } : null
+}
+
+const monstersData = [
   {
     id: 1,
     name: 'Slime',
+    level: 1, // デフォルトレベル
     hp: 100,
     icon: 'monster_slime',
     description: 'A basic gelatinous creature',
     cardPack: [1, 2, 3, 4, 5], // スライム専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'common'
+    rarity: 'common',
+    element: ELEMENTS.COLORLESS
   },
   {
     id: 2,
     name: 'Goblin',
+    level: 1, // デフォルトレベル
     hp: 120,
     icon: 'monster_goblin',
     description: 'A cunning small humanoid',
     cardPack: [6, 7, 8, 9, 10], // ゴブリン専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'common'
+    rarity: 'common',
+    element: ELEMENTS.WOOD
   },
   {
     id: 3,
     name: 'Orc',
+    level: 1, // デフォルトレベル
     hp: 200,
     icon: 'monster_orc',
     description: 'A powerful warrior creature',
     cardPack: [11, 12, 13, 14, 15], // オーク専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'rare'
+    rarity: 'rare',
+    element: ELEMENTS.FIRE
   },
   {
     id: 4,
     name: 'Skeleton',
+    level: 1, // デフォルトレベル
     hp: 90,
     icon: 'monster_skeleton',
     description: 'An undead bone warrior',
     cardPack: [16, 17, 18, 19, 20], // スケルトン専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'common'
+    rarity: 'common',
+    element: ELEMENTS.DARK
   },
   {
     id: 5,
     name: 'Phoenix',
+    level: 1, // デフォルトレベル
     hp: 300,
     icon: 'monster_phoenix',
     description: 'A legendary fire bird',
     cardPack: [21, 22, 23, 24, 25], // フェニックス専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'legendary'
+    rarity: 'legendary',
+    element: ELEMENTS.FIRE
   },
   {
     id: 6,
     name: 'Dragon',
+    level: 1, // デフォルトレベル
     hp: 500,
     icon: 'monster_dragon',
     description: 'A mighty ancient dragon',
     cardPack: [26, 27, 28, 29, 30], // ドラゴン専用カードパック
     passiveSkill: '', // 将来実装予定
-    rarity: 'legendary'
+    rarity: 'legendary',
+    element: ELEMENTS.FIRE
+  },
+  {
+    id: 7,
+    name: 'ビリケツ',
+    level: 1, // デフォルトレベル
+    hp: 60,
+    icon: 'monster_biriketu',
+    description: 'ボスフロアで真価を発揮する電撃モンスター',
+    cardPack: [46, 46, 47, 48, 49], // 基本カードパック（レベル1用）
+    passiveSkill: '', // 将来実装予定
+    rarity: 'common',
+    element: ELEMENTS.LIGHT
   }
 ]
+
+export default monstersData

@@ -1,5 +1,7 @@
 import config from '../data/config'
 
+import items from '../data/items.js'
+
 export default class CardBattleResult extends Phaser.Scene {
   constructor () {
     super({ key: 'CardBattleResult', active: false })
@@ -10,25 +12,32 @@ export default class CardBattleResult extends Phaser.Scene {
     this.resultData = resultData
     this.selectedDungeon = resultData.selectedDungeon || null
     this.returnData = resultData.returnData || {}
+    this.droppedItems = resultData.droppedItems || []
+    this.isGameOver = resultData.isGameOver || false
 
     console.log('CardBattleResult received data:', this.resultData)
+
+    // ドロップしたアイテムをセーブデータに保存
+    this.saveDroppedItems()
 
     // Background
     this.bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x2a2a2a, 1).setOrigin(0, 0)
     
-    // タイトル表示
-    const titleText = 'ダンジョンクリア！'
-    this.title = this.add.text(config.WIDTH / 2, config.HEIGHT / 3, titleText, {
+    // タイトル表示（勝利/敗北で分岐）
+    const titleText = this.isGameOver ? 'ゲームオーバー...' : 'ダンジョンクリア！'
+    const titleColor = this.isGameOver ? '#FF6666' : '#FFFFFF'
+    this.title = this.add.text(config.WIDTH / 2, config.HEIGHT / 4, titleText, {
       fontSize: 36,
       fontFamily: config.FONTS.UI,
-      fill: '#FFFFFF',
+      fill: titleColor,
       stroke: '#000000',
       strokeThickness: 3
     }).setOrigin(0.5, 0.5)
 
     // ダンジョン名表示
     const dungeonName = this.selectedDungeon ? this.selectedDungeon.name : 'Unknown Dungeon'
-    this.dungeonNameText = this.add.text(config.WIDTH / 2, config.HEIGHT / 3 + 60, `「${dungeonName}」制覇`, {
+    const statusText = this.isGameOver ? `「${dungeonName}」で力尽きました` : `「${dungeonName}」制覇`
+    this.dungeonNameText = this.add.text(config.WIDTH / 2, config.HEIGHT / 4 + 50, statusText, {
       fontSize: 24,
       fontFamily: config.FONTS.UI,
       fill: '#FFFFFF',
@@ -36,11 +45,58 @@ export default class CardBattleResult extends Phaser.Scene {
       strokeThickness: 2
     }).setOrigin(0.5, 0.5)
 
-    // おめでとうメッセージ
-    this.congratsText = this.add.text(config.WIDTH / 2, config.HEIGHT / 2, 'おめでとうございます！', {
+    // ドロップアイテム表示
+    let currentY = config.HEIGHT / 4 + 120
+    if (this.droppedItems.length > 0) {
+      // 獲得アイテムタイトル
+      const itemsTitleText = this.isGameOver ? 'それまでに獲得したアイテム:' : '獲得アイテム:'
+      this.itemsTitle = this.add.text(config.WIDTH / 2, currentY, itemsTitleText, {
+        fontSize: 20,
+        fontFamily: config.FONTS.UI,
+        fill: '#FFFF00',
+        stroke: '#000000',
+        strokeThickness: 2
+      }).setOrigin(0.5, 0.5)
+      
+      currentY += 40
+      
+      // アイテムリストを表示
+      for (let droppedItem of this.droppedItems) {
+        const item = items.find(i => i.id === droppedItem.itemId)
+        if (item) {
+          const itemText = `${item.name} (from ${droppedItem.enemyName})`
+          this.add.text(config.WIDTH / 2, currentY, itemText, {
+            fontSize: 16,
+            fontFamily: config.FONTS.UI,
+            fill: '#FFFFFF',
+            stroke: '#000000',
+            strokeThickness: 1
+          }).setOrigin(0.5, 0.5)
+          
+          currentY += 25
+        }
+      }
+      
+      currentY += 20
+    } else {
+      // アイテムドロップなしの場合
+      const noItemsText = this.isGameOver ? 'アイテムは獲得できませんでした' : 'アイテムは入手できませんでした'
+      this.noItemsText = this.add.text(config.WIDTH / 2, currentY, noItemsText, {
+        fontSize: 16,
+        fontFamily: config.FONTS.UI,
+        fill: '#CCCCCC'
+      }).setOrigin(0.5, 0.5)
+      
+      currentY += 50
+    }
+
+    // メッセージ（勝利/敗北で分岐）
+    const messageText = this.isGameOver ? 'また挑戦してみてください' : 'おめでとうございます！'
+    const messageColor = this.isGameOver ? '#FFAAAA' : '#FFFFFF'
+    this.congratsText = this.add.text(config.WIDTH / 2, currentY, messageText, {
       fontSize: 20,
       fontFamily: config.FONTS.UI,
-      fill: '#FFFFFF'
+      fill: messageColor
     }).setOrigin(0.5, 0.5)
 
     // 継続ボタンを作成
@@ -50,6 +106,36 @@ export default class CardBattleResult extends Phaser.Scene {
     this.input.keyboard.on('keydown-Z', () => this.returnToGame())
     this.input.keyboard.on('keydown-ENTER', () => this.returnToGame())
     this.input.keyboard.on('keydown-SPACE', () => this.returnToGame())
+  }
+
+  // ドロップしたアイテムをセーブデータに追加
+  saveDroppedItems () {
+    if (!this.droppedItems || this.droppedItems.length === 0) {
+      return
+    }
+
+    // 現在のセーブデータのアイテムを取得
+    if (!storage.state.items) {
+      storage.state.items = []
+    }
+
+    // 次に使用するIDを計算
+    let nextId = 1
+    if (storage.state.items.length > 0) {
+      nextId = Math.max(...storage.state.items.map(item => item.id)) + 1
+    }
+
+    // ドロップしたアイテムをセーブデータに追加
+    for (let droppedItem of this.droppedItems) {
+      storage.state.items.push({
+        id: nextId,
+        item_id: droppedItem.itemId
+      })
+      nextId++
+    }
+
+    console.log('Added dropped items to save data:', this.droppedItems)
+    console.log('Current items in save data:', storage.state.items)
   }
 
   // 継続ボタンを作成

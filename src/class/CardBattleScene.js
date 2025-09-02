@@ -6,6 +6,7 @@ import cards from '../data/cards'
 import dungeonFloors from '../data/dungeonFloors'
 import CardManager from './CardManager'
 import EnemyManager from './EnemyManager'
+import PassiveSkills from './PassiveSkills'
 
 export default class CardBattleScene extends Phaser.Scene {
   constructor () {
@@ -23,6 +24,7 @@ export default class CardBattleScene extends Phaser.Scene {
     // マネージャーを初期化
     this.cardManager = new CardManager(this)
     this.enemyManager = new EnemyManager(this)
+    this.passiveSkills = new PassiveSkills(this)
     
     // デッキを作成
     this.playerDeck = this.cardManager.createMixedDeck(battleData.party || [], battleData.playerDeck || [])
@@ -77,8 +79,8 @@ export default class CardBattleScene extends Phaser.Scene {
     this.hpText = this.add.text(gaugeX, gaugeY, `${currentHP}/${maxHP}`, {
       fontSize: 16,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString,
-      stroke: config.COLORS.dark.toColorString,
+      fill: '#FFFFFF',
+      stroke: '#151515',
       strokeThickness: 2
     }).setOrigin(0.5, 0.5)
     
@@ -97,14 +99,14 @@ export default class CardBattleScene extends Phaser.Scene {
     this.energyText = this.add.text(energyAreaX, energyAreaY, `${this.currentEnergy}/${this.maxEnergy}`, {
       fontSize: 20,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString
+      fill: '#FFFFFF'
     }).setOrigin(0.5, 0.5)
     
     // Energy label
     this.energyLabel = this.add.text(energyAreaX, energyAreaY - 30, 'エナジー', {
       fontSize: 14,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString
+      fill: '#FFFFFF'
     }).setOrigin(0.5, 0.5)
     
     // Deck and discard pile areas
@@ -118,7 +120,7 @@ export default class CardBattleScene extends Phaser.Scene {
     this.deckCountText = this.add.text(deckAreaX, deckAreaY, this.playerDeck.length.toString(), {
       fontSize: 16,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString
+      fill: '#FFFFFF'
     }).setOrigin(0.5, 0.5)
     
     // Discard pile display
@@ -128,7 +130,7 @@ export default class CardBattleScene extends Phaser.Scene {
     this.discardCountText = this.add.text(deckAreaX + deckAreaSpacing, deckAreaY, '0', {
       fontSize: 16,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString
+      fill: '#FFFFFF'
     }).setOrigin(0.5, 0.5)
     
     // 捨て札エリアのクリックイベント
@@ -147,6 +149,9 @@ export default class CardBattleScene extends Phaser.Scene {
       this.discardArea.setFillStyle(0x444444)
     })
     
+    // ドロップアイテムの配列を初期化
+    this.droppedItems = []
+    
     // EnemyManagerで敵を初期化
     this.enemyManager.initializeEnemies(this.selectedDungeon)
     
@@ -156,8 +161,8 @@ export default class CardBattleScene extends Phaser.Scene {
     this.dungeonNameText = this.add.text(config.WIDTH / 2, dungeonInfoY, dungeonName, {
       fontSize: 24,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.dark.toColorString,
-      stroke: config.COLORS.white.toColorString,
+      fill: '#151515',
+      stroke: '#FFFFFF',
       strokeThickness: 2
     }).setOrigin(0.5, 0.5)
     
@@ -171,8 +176,8 @@ export default class CardBattleScene extends Phaser.Scene {
     this.floorText = this.add.text(config.WIDTH / 2, dungeonInfoY + 30, `${currentFloor}F / ${totalFloors}F`, {
       fontSize: 18,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.dark.toColorString,
-      stroke: config.COLORS.white.toColorString,
+      fill: '#151515',
+      stroke: '#FFFFFF',
       strokeThickness: 2
     }).setOrigin(0.5, 0.5)
     
@@ -181,7 +186,7 @@ export default class CardBattleScene extends Phaser.Scene {
     this.successText = this.add.text(config.WIDTH / 2, config.HEIGHT / 2, dataInfo, {
       fontSize: 24,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString,
+      fill: '#FFFFFF',
       stroke: '#000000',
       strokeThickness: 4,
       align: 'center'
@@ -194,6 +199,10 @@ export default class CardBattleScene extends Phaser.Scene {
     // ターンシステムを初期化
     this.initializeTurnSystem()
     
+    // 選択された攻撃対象を初期化
+    this.selectedTarget = null
+    this.targetIndicators = [] // 選択インジケーターの表示要素を管理
+    
     // デッキをシャッフルする
     this.cardManager.shuffleDeck(this.playerDeck)
     
@@ -202,6 +211,9 @@ export default class CardBattleScene extends Phaser.Scene {
     
     // ターン終了ボタンを作成
     this.createEndTurnButton()
+    
+    // 初回のプレイヤーターンを開始（パッシブスキル適用のため）
+    this.startPlayerTurn()
   }
 
   calculateCombinedHP () {
@@ -219,10 +231,13 @@ export default class CardBattleScene extends Phaser.Scene {
     // Add selected monsters HP (編成中のモンスター)
     if (storage.state.selectedMonsters && storage.state.monsters) {
       storage.state.selectedMonsters.forEach(monsterId => {
-        const monster = monsters.find(m => m.id === monsterId)
-        if (monster) {
-          currentHP += monster.hp
-          maxHP += monster.hp // モンスターの最大HPは初期HPと同じとする
+        // 所有しているモンスター（レベル付き）から情報を取得
+        const ownedMonster = storage.state.monsters.find(m => m.monster_id === monsterId)
+        const baseMonster = monsters.find(m => m.id === monsterId)
+        if (ownedMonster && baseMonster) {
+          currentHP += baseMonster.hp
+          maxHP += baseMonster.hp // モンスターの最大HPは初期HPと同じとする
+          // レベル情報は将来的にHP計算に使用予定
         }
       })
     }
@@ -257,10 +272,12 @@ export default class CardBattleScene extends Phaser.Scene {
     if (storage.state.selectedMonsters && remainingDamage > 0) {
       for (let monsterId of storage.state.selectedMonsters) {
         if (remainingDamage <= 0) break
-        const monster = monsters.find(m => m.id === monsterId)
-        if (monster) {
-          const damageToThisMonster = Math.min(monster.hp, remainingDamage)
-          monster.hp -= damageToThisMonster
+        // 注意: 実際のモンスターHPの変更は別の仕組みで実装する必要がある
+        // ここは基本モンスターデータを変更するのではなく、一時的なHP管理が必要
+        const baseMonster = monsters.find(m => m.id === monsterId)
+        if (baseMonster) {
+          const damageToThisMonster = Math.min(baseMonster.hp, remainingDamage)
+          // TODO: 実際のHP変更ロジックの実装が必要
           remainingDamage -= damageToThisMonster
         }
       }
@@ -268,6 +285,29 @@ export default class CardBattleScene extends Phaser.Scene {
     
     // HP表示を更新
     this.updateHPDisplay()
+    
+    // ゲームオーバー判定
+    const newHP = this.calculateCombinedHP()
+    if (newHP.currentHP <= 0) {
+      this.gameOver()
+    }
+  }
+
+  // ゲームオーバー処理
+  gameOver () {
+    console.log('Game Over! Transitioning to result screen...')
+    
+    // リザルト画面に遷移するためのデータを準備（敗北時）
+    const resultData = {
+      selectedDungeon: this.selectedDungeon,
+      returnData: this.returnData,
+      completedFloors: this.battleData.currentFloor || 1,
+      droppedItems: this.droppedItems || [], // それまでに獲得したアイテムも含める
+      isGameOver: true // ゲームオーバーフラグを追加
+    }
+    
+    // CardBattleResultシーンに遷移
+    this.scene.start('CardBattleResult', resultData)
   }
 
   // HP表示を更新
@@ -296,7 +336,7 @@ export default class CardBattleScene extends Phaser.Scene {
     this.endTurnButtonText = this.add.text(buttonX, buttonY, 'ターン終了', {
       fontSize: 16,
       fontFamily: config.FONTS.UI,
-      fill: config.COLORS.white.toColorString
+      fill: '#FFFFFF'
     }).setOrigin(0.5, 0.5)
     
     // ボタンクリックイベント
@@ -350,6 +390,11 @@ export default class CardBattleScene extends Phaser.Scene {
   startPlayerTurn () {
     // エナジーを最大値まで回復
     this.currentEnergy = this.maxEnergy
+    
+    // パッシブスキルによるエナジーボーナスを適用
+    const energyBonus = this.passiveSkills.getTurnStartEnergyBonus()
+    this.currentEnergy += energyBonus
+    
     this.updateEnergyDisplay()
     
     // 手札が5枚になるまでカードを引く
@@ -363,8 +408,8 @@ export default class CardBattleScene extends Phaser.Scene {
       this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, '', {
         fontSize: 20,
         fontFamily: config.FONTS.UI,
-        fill: config.COLORS.white.toColorString,
-        stroke: config.COLORS.dark.toColorString,
+        fill: '#FFFFFF',
+        stroke: '#151515',
         strokeThickness: 2
       }).setOrigin(0.5, 0.5)
     }
@@ -432,11 +477,110 @@ export default class CardBattleScene extends Phaser.Scene {
     const resultData = {
       selectedDungeon: this.selectedDungeon,
       returnData: this.returnData,
-      completedFloors: this.battleData.currentFloor || 1
+      completedFloors: this.battleData.currentFloor || 1,
+      droppedItems: this.droppedItems || [] // ドロップしたアイテムも含める
     }
     
     // CardBattleResultシーンに遷移
     this.scene.start('CardBattleResult', resultData)
+  }
+
+  // 攻撃対象を選択するメソッド
+  selectTarget (enemy) {
+    // 生きている敵のみ選択可能
+    if (enemy && enemy.currentHP > 0) {
+      // 既に同じ敵が選択されている場合は選択をクリア（ニュートラル状態に戻す）
+      if (this.selectedTarget === enemy) {
+        this.clearTargetSelection()
+        console.log('Target selection cleared')
+        return
+      }
+      
+      // 前の選択をクリア
+      this.clearTargetSelection()
+      
+      // 新しい選択を設定
+      this.selectedTarget = enemy
+      enemy.sprite.setTint(0xff6666) // 赤い色合いで選択状態を表示
+      
+      // 選択インジケーターを作成
+      this.createTargetIndicators(enemy)
+      
+      console.log(`Selected target: ${enemy.data.name}`)
+    }
+  }
+  
+  // 選択インジケーターを作成
+  createTargetIndicators (enemy) {
+    const x = enemy.sprite.x
+    const y = enemy.sprite.y
+    
+    // 選択枠（赤い実線の四角形）
+    const selectionBox = this.add.graphics()
+    selectionBox.lineStyle(4, 0xff0000, 1)
+    selectionBox.strokeRect(x - 50, y - 50, 100, 100)
+    
+    // 四隅にマーカーを追加してより目立つようにする
+    const cornerSize = 15
+    const corners = this.add.graphics()
+    corners.lineStyle(6, 0xffff00, 1) // 黄色で目立つように
+    
+    // 左上
+    corners.moveTo(x - 50, y - 50 + cornerSize)
+    corners.lineTo(x - 50, y - 50)
+    corners.lineTo(x - 50 + cornerSize, y - 50)
+    
+    // 右上
+    corners.moveTo(x + 50 - cornerSize, y - 50)
+    corners.lineTo(x + 50, y - 50)
+    corners.lineTo(x + 50, y - 50 + cornerSize)
+    
+    // 右下
+    corners.moveTo(x + 50, y + 50 - cornerSize)
+    corners.lineTo(x + 50, y + 50)
+    corners.lineTo(x + 50 - cornerSize, y + 50)
+    
+    // 左下
+    corners.moveTo(x - 50 + cornerSize, y + 50)
+    corners.lineTo(x - 50, y + 50)
+    corners.lineTo(x - 50, y + 50 - cornerSize)
+    
+    corners.strokePath()
+    
+    // 上向き矢印（敵の上部）
+    const arrow = this.add.graphics()
+    arrow.fillStyle(0xff0000, 1)
+    arrow.fillTriangle(x, y - 70, x - 10, y - 85, x + 10, y - 85)
+    
+    // 選択テキスト
+    const selectionText = this.add.text(x, y - 95, 'TARGET', {
+      fontSize: 14,
+      fontFamily: config.FONTS.UI,
+      fill: '#ff0000',
+      stroke: '#ffffff',
+      strokeThickness: 2
+    }).setOrigin(0.5, 0.5)
+    
+    // インジケーター要素を配列に保存
+    this.targetIndicators = [selectionBox, corners, arrow, selectionText]
+  }
+  
+  // ターゲット選択をクリア
+  clearTargetSelection () {
+    if (this.selectedTarget) {
+      this.selectedTarget.sprite.clearTint()
+      this.selectedTarget = null
+    }
+    
+    // 選択インジケーターを削除
+    if (this.targetIndicators && this.targetIndicators.length > 0) {
+      this.targetIndicators.forEach(indicator => {
+        if (indicator) {
+          indicator.destroy()
+        }
+      })
+      this.targetIndicators = []
+    }
   }
 
   exitToGame () {

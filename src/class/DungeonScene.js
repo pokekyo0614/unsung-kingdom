@@ -186,6 +186,7 @@ export default class DungeonScene extends Phaser.Scene {
     const availableMonsters = ownedMonsters.filter(monster => 
       !partyMonsterIds.includes(monster.monster_id)
     )
+    // availableMonsters は { id, monster_id, level } の形式
 
     // CardBattleSceneに送るデータを作成
     const battleData = {

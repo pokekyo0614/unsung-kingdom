@@ -782,7 +782,7 @@ export default class UIScene extends Phaser.Scene {
     }
     
     const id = Math.max(...this.storage.state.monsters.map(v => v.id), 0) + 1
-    this.storage.state.monsters.push({ id, monster_id: monster.id })
+    this.storage.state.monsters.push({ id, monster_id: monster.id, level: 1 })
     if (announce) this.announce(`Got ${monster.name}!`)
     return monster
   }

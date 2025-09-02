@@ -2,7 +2,7 @@ import config from '../data/config'
 import Box from './Box'
 import Pager from './Pager'
 import CardDisplay from './CardDisplay'
-import monsters from '../data/monsters'
+import monsters, { getMonsterStats } from '../data/monsters'
 import cards from '../data/cards'
 import { slideOut, slideIn, fadeIn } from '../util/animations'
 import storage from '../data/storage'
@@ -65,8 +65,20 @@ export default class MonsterFormation extends Phaser.GameObjects.Container {
   }
 
   get ownedMonsters () {
-    const monsterIds = this.storage.state.monsters.map(m => m.monster_id)
-    return monsters.filter(monster => monsterIds.includes(monster.id))
+    // モンスターデータにレベル情報を含めて返す
+    return this.storage.state.monsters.map(ownedMonster => {
+      const baseMonster = monsters.find(m => m.id === ownedMonster.monster_id)
+      if (!baseMonster) return null
+      
+      // レベル別ステータスを取得
+      const levelStats = getMonsterStats(ownedMonster.monster_id, ownedMonster.level)
+      const hp = levelStats ? levelStats.hp : baseMonster.hp
+      
+      return Object.assign({}, baseMonster, { 
+        level: ownedMonster.level,
+        hp: hp
+      })
+    }).filter(Boolean)
   }
 
   get pageMax () {
@@ -155,6 +167,15 @@ export default class MonsterFormation extends Phaser.GameObjects.Container {
     }).setOrigin(0.5, 0.5)
     container.add(hpText)
     
+    // レベル表示
+    const levelText = this.scene.add.text(-60, -35, `Lv.${monster.level}`, { 
+      fontSize: 8, 
+      fontFamily: config.FONTS.TEXT,
+      fill: config.COLORS.theme.toColorString,
+      fontStyle: 'bold'
+    }).setOrigin(0, 0)
+    container.add(levelText)
+    
     // 選択中マーク
     if (isSelected) {
       const selectedMark = this.scene.add.sprite(60, -35, 'default').setScale(0.3).setTint(config.COLORS.theme)
@@ -224,6 +245,15 @@ export default class MonsterFormation extends Phaser.GameObjects.Container {
       fontFamily: config.FONTS.UI 
     }).setOrigin(0, 0)
     container.add(hp)
+    
+    // レベル表示
+    const level = this.scene.add.text(30, -140, `Level: ${monster.level}`, { 
+      fill: config.COLORS.theme.toColorString,
+      fontSize: 16, 
+      fontStyle: 'bold', 
+      fontFamily: config.FONTS.UI 
+    }).setOrigin(0, 0)
+    container.add(level)
     
     // レアリティ表示
     const rarityColor = RARITY_COLORS[monster.rarity] || RARITY_COLORS.common

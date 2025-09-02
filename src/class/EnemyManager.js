@@ -53,6 +53,21 @@ export default class EnemyManager {
   createEnemy (x, y, sprite, monsterData) {
     const enemy = this.scene.add.sprite(x, y, sprite)
     enemy.setScale(1)
+    enemy.setInteractive()
+    
+    // 敵スプライトクリック時の処理
+    enemy.on('pointerdown', () => {
+      this.scene.selectTarget(this.enemies.find(e => e.sprite === enemy))
+    })
+    
+    // ホバーエフェクト
+    enemy.on('pointerover', () => {
+      enemy.setTint(0xaaaaaa)
+    })
+    
+    enemy.on('pointerout', () => {
+      enemy.clearTint()
+    })
     
     // モンスターのHPバーを追加
     const hpBarWidth = 80
@@ -96,23 +111,92 @@ export default class EnemyManager {
     })
   }
 
-  // 最もHPの少ない敵にダメージを与える
-  // 最もHPの少ない敵にダメージを与える
-  dealDamageToLowestHPEnemy (damage) {
-    const target = this.findLowestHPEnemy()
-    if (target) {
-      target.currentHP -= damage
-      if (target.currentHP < 0) target.currentHP = 0
-      this.updateEnemyHP(target)
+  // 指定された敵にダメージを与える
+  dealDamageToEnemy (enemy, damage) {
+    if (enemy && enemy.currentHP > 0) {
+      enemy.currentHP -= damage
+      if (enemy.currentHP < 0) enemy.currentHP = 0
+      this.updateEnemyHP(enemy)
       
       // 敵が倒された場合の処理
-      if (target.currentHP <= 0) {
-        this.removeDefeatedEnemy(target)
+      if (enemy.currentHP <= 0) {
+        this.removeDefeatedEnemy(enemy)
         
         // 全ての敵が倒されたかチェック
         this.checkAllEnemiesDefeated()
       }
+      
+      return true
     }
+    return false
+  }
+
+  // 最もHPの少ない敵にダメージを与える
+  dealDamageToLowestHPEnemy (damage) {
+    const target = this.findLowestHPEnemy()
+    if (target) {
+      this.dealDamageToEnemy(target, damage)
+    }
+  }
+
+  // 全体攻撃：生きている全ての敵にダメージを与える
+  dealAreaDamage (damage) {
+    const aliveEnemies = this.enemies.filter(enemy => enemy.currentHP > 0)
+    
+    if (aliveEnemies.length === 0) {
+      return
+    }
+    
+    console.log(`Area attack: ${damage} damage to ${aliveEnemies.length} enemies`)
+    
+    // 画面震動エフェクト
+    this.scene.cameras.main.shake(300, 0.01)
+    
+    // 全体フラッシュエフェクト
+    const flash = this.scene.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0xffffff, 0.3)
+    flash.setOrigin(0, 0)
+    flash.setAlpha(0)
+    
+    // フラッシュアニメーション
+    this.scene.tweens.add({
+      targets: flash,
+      alpha: 0.8,
+      duration: 100,
+      yoyo: true,
+      onComplete: () => {
+        flash.destroy()
+      }
+    })
+    
+    // 各敵にダメージを順次適用（視覚効果のため）
+    let damageIndex = 0
+    const applyDamageSequentially = () => {
+      if (damageIndex >= aliveEnemies.length) {
+        return
+      }
+      
+      const enemy = aliveEnemies[damageIndex]
+      if (enemy.currentHP > 0) {
+        // 敵にダメージエフェクト
+        enemy.sprite.setTint(0xff6666)
+        
+        // ダメージを適用
+        this.dealDamageToEnemy(enemy, damage)
+        
+        // 色合いを戻す
+        this.scene.time.delayedCall(200, () => {
+          enemy.sprite.clearTint()
+        })
+      }
+      
+      damageIndex++
+      
+      // 次の敵へのダメージは少し遅らせる
+      this.scene.time.delayedCall(100, applyDamageSequentially)
+    }
+    
+    // ダメージ適用開始
+    applyDamageSequentially()
   }
 
   // 最もHPの少ない敵を見つける
@@ -153,12 +237,41 @@ export default class EnemyManager {
 
   // 倒された敵を削除
   removeDefeatedEnemy (defeatedEnemy) {
+    // アイテムドロップ処理
+    this.processItemDrop(defeatedEnemy)
+    
+    // 倒された敵が選択中だった場合、選択をクリア
+    if (this.scene.selectedTarget === defeatedEnemy) {
+      this.scene.clearTargetSelection()
+    }
+    
     // 敵の表示を削除
     defeatedEnemy.sprite.setVisible(false)
     defeatedEnemy.hpBar.setVisible(false)
     defeatedEnemy.hpBarBg.setVisible(false)
     defeatedEnemy.hpText.setVisible(false)
     defeatedEnemy.nameText.setVisible(false)
+  }
+
+  processItemDrop (defeatedEnemy) {
+    // ドロップアイテムの処理
+    if (defeatedEnemy.data && defeatedEnemy.data.dropItems) {
+      for (let dropItem of defeatedEnemy.data.dropItems) {
+        // ドロップ率判定
+        if (Math.random() <= dropItem.chance) {
+          // バトルシーンにドロップアイテムを記録
+          if (!this.scene.droppedItems) {
+            this.scene.droppedItems = []
+          }
+          this.scene.droppedItems.push({
+            itemId: dropItem.itemId,
+            enemyName: defeatedEnemy.data.name
+          })
+          
+          console.log(`${defeatedEnemy.data.name}からアイテム${dropItem.itemId}をドロップしました`)
+        }
+      }
+    }
   }
 
   // 生きている敵モンスターが攻撃を行う

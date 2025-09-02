@@ -6,11 +6,10 @@ import cards, { CARD_ELEMENTS, CARD_TYPES } from '../data/cards'
 const ELEMENT_COLORS = {
   [CARD_ELEMENTS.FIRE]: 0xFF4444,
   [CARD_ELEMENTS.WATER]: 0x4444FF,
-  [CARD_ELEMENTS.EARTH]: 0x44AA44,
-  [CARD_ELEMENTS.AIR]: 0xAAAA44,
+  [CARD_ELEMENTS.WOOD]: 0x44AA44,
   [CARD_ELEMENTS.LIGHT]: 0xFFDD44,
   [CARD_ELEMENTS.DARK]: 0x8844AA,
-  [CARD_ELEMENTS.NEUTRAL]: 0x888888
+  [CARD_ELEMENTS.COLORLESS]: 0x888888
 }
 
 // カード分類に対応する色の定義
@@ -60,7 +59,7 @@ export default class CardDisplay extends Phaser.GameObjects.Container {
     this.add(bg)
     
     // 属性による枠色
-    const elementColor = ELEMENT_COLORS[card.element] || ELEMENT_COLORS[CARD_ELEMENTS.NEUTRAL]
+    const elementColor = ELEMENT_COLORS[card.element] || ELEMENT_COLORS[CARD_ELEMENTS.COLORLESS]
     const border = new Box(this.scene, 0, 0, width - 4, height - 4, { 
       color: elementColor, 
       alpha: 0.3 
@@ -161,7 +160,7 @@ export default class CardDisplay extends Phaser.GameObjects.Container {
     this.add(damageValue)
     
     // 属性
-    const elementColor = ELEMENT_COLORS[card.element] || ELEMENT_COLORS[CARD_ELEMENTS.NEUTRAL]
+    const elementColor = ELEMENT_COLORS[card.element] || ELEMENT_COLORS[CARD_ELEMENTS.COLORLESS]
     const elementName = this.getElementName(card.element)
     const element = this.scene.add.text(-60, 25, elementName, { 
       fontSize: 11, 
@@ -218,13 +217,12 @@ export default class CardDisplay extends Phaser.GameObjects.Container {
     const elementNames = {
       [CARD_ELEMENTS.FIRE]: 'Fire',
       [CARD_ELEMENTS.WATER]: 'Water',
-      [CARD_ELEMENTS.EARTH]: 'Earth',
-      [CARD_ELEMENTS.AIR]: 'Air',
+      [CARD_ELEMENTS.WOOD]: 'Wood',
       [CARD_ELEMENTS.LIGHT]: 'Light',
       [CARD_ELEMENTS.DARK]: 'Dark',
-      [CARD_ELEMENTS.NEUTRAL]: 'Neutral'
+      [CARD_ELEMENTS.COLORLESS]: 'Colorless'
     }
-    return elementNames[element] || 'Neutral'
+    return elementNames[element] || 'Colorless'
   }
 
   getTypeName (type) {

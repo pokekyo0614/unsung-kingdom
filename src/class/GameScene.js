@@ -469,6 +469,14 @@ export default class GameScene extends Phaser.Scene {
         this.ui.increaseMonster(6) // ドラゴン
       }
       debugBox.appendChild(testMonsterButton)
+      
+      // Add Biriketu button
+      const biriketuButton = document.createElement('button')
+      biriketuButton.innerText = 'Add ビリケツ'
+      biriketuButton.onclick = () => {
+        this.ui.increaseMonster(7) // ビリケツ
+      }
+      debugBox.appendChild(biriketuButton)
     })
   }
   tweetLost () {

@@ -1,19 +1,12 @@
 import t from '../locales/t'
+import { ELEMENTS, CARD_ELEMENTS, CARD_EFFECTS } from './elements'
 
 // カードデータ
 // 各カードは名前、属性、コスト、ダメージ、特殊効果、分類、説明文で構成される
 // 現在はモック用に特殊効果は空文字
 
-// 属性タイプ
-export const CARD_ELEMENTS = {
-  FIRE: 'fire',
-  WATER: 'water',
-  EARTH: 'earth',
-  AIR: 'air',
-  LIGHT: 'light',
-  DARK: 'dark',
-  NEUTRAL: 'neutral'
-}
+// 後方互換性のため再エクスポート
+export { CARD_ELEMENTS }
 
 // カード分類
 export const CARD_TYPES = {
@@ -27,7 +20,7 @@ export default [
   {
     id: 1,
     name: t('card.slimeAttack'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 1,
     damage: 15,
     type: CARD_TYPES.MONSTER,
@@ -38,7 +31,7 @@ export default [
   {
     id: 2,
     name: t('card.slimeBounce'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 2,
     damage: 10,
     type: CARD_TYPES.MONSTER,
@@ -49,7 +42,7 @@ export default [
   {
     id: 3,
     name: t('card.slimeHeal'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 2,
     damage: 5,
     type: CARD_TYPES.MONSTER,
@@ -60,7 +53,7 @@ export default [
   {
     id: 4,
     name: t('card.slimeSplit'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 3,
     damage: 8,
     type: CARD_TYPES.MONSTER,
@@ -71,7 +64,7 @@ export default [
   {
     id: 5,
     name: t('card.slimeShield'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 1,
     damage: 5,
     type: CARD_TYPES.MONSTER,
@@ -84,7 +77,7 @@ export default [
   {
     id: 6,
     name: t('card.goblinStab'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 2,
     damage: 20,
     type: CARD_TYPES.MONSTER,
@@ -106,7 +99,7 @@ export default [
   {
     id: 8,
     name: t('card.goblinThrow'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 1,
     damage: 12,
     type: CARD_TYPES.MONSTER,
@@ -141,7 +134,7 @@ export default [
   {
     id: 11,
     name: t('card.orcSmash'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 3,
     damage: 35,
     type: CARD_TYPES.MONSTER,
@@ -163,7 +156,7 @@ export default [
   {
     id: 13,
     name: t('card.orcRoar'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 2,
     damage: 10,
     type: CARD_TYPES.MONSTER,
@@ -178,14 +171,14 @@ export default [
     cost: 3,
     damage: 30,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
+    effect: CARD_EFFECTS.AREA_ATTACK,
     description: t('card.orcCleaveDesc'),
     icon: 'card_orc_cleave'
   },
   {
     id: 15,
     name: t('card.orcDefend'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 2,
     damage: 8,
     type: CARD_TYPES.MONSTER,
@@ -292,7 +285,7 @@ export default [
     cost: 5,
     damage: 60,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
+    effect: CARD_EFFECTS.AREA_ATTACK,
     description: t('card.phoenixInfernoDesc'),
     icon: 'card_phoenix_inferno'
   },
@@ -316,14 +309,14 @@ export default [
     cost: 5,
     damage: 80,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
+    effect: CARD_EFFECTS.AREA_ATTACK,
     description: t('card.dragonBreathDesc'),
     icon: 'card_dragon_breath'
   },
   {
     id: 27,
     name: t('card.dragonClaw'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 4,
     damage: 65,
     type: CARD_TYPES.MONSTER,
@@ -334,7 +327,7 @@ export default [
   {
     id: 28,
     name: t('card.dragonWing'),
-    element: CARD_ELEMENTS.AIR,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 3,
     damage: 45,
     type: CARD_TYPES.MONSTER,
@@ -356,7 +349,7 @@ export default [
   {
     id: 30,
     name: t('card.dragonScale'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 4,
     damage: 15,
     type: CARD_TYPES.MONSTER,
@@ -402,7 +395,7 @@ export default [
   {
     id: 34,
     name: t('card.magicStaff'),
-    element: CARD_ELEMENTS.NEUTRAL,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 4,
     damage: 40,
     type: CARD_TYPES.ARTIFACT,
@@ -426,7 +419,7 @@ export default [
   {
     id: 41,
     name: t('card.lightningStrike'),
-    element: CARD_ELEMENTS.AIR,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 3,
     damage: 30,
     type: CARD_TYPES.BRAVE,
@@ -437,11 +430,11 @@ export default [
   {
     id: 42,
     name: t('card.earthQuake'),
-    element: CARD_ELEMENTS.EARTH,
+    element: CARD_ELEMENTS.WOOD,
     cost: 4,
     damage: 45,
     type: CARD_TYPES.BRAVE,
-    effect: '',
+    effect: CARD_EFFECTS.AREA_ATTACK,
     description: t('card.earthQuakeDesc'),
     icon: 'card_earthquake'
   },
@@ -459,7 +452,7 @@ export default [
   {
     id: 44,
     name: t('card.windSlash'),
-    element: CARD_ELEMENTS.AIR,
+    element: CARD_ELEMENTS.COLORLESS,
     cost: 2,
     damage: 20,
     type: CARD_TYPES.BRAVE,
@@ -477,5 +470,131 @@ export default [
     effect: '',
     description: t('card.shadowBindDesc'),
     icon: 'card_shadow_bind'
+  },
+
+  // ビリケツ専用カードパック (ID: 46-57)
+  // レベル1-5用基本カード
+  {
+    id: 46,
+    name: 'ビリビリ',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 1,
+    damage: 10,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '小さな雷の一撃',
+    icon: 'card_biriketu_spark'
+  },
+  {
+    id: 47,
+    name: 'サンダー',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 3,
+    damage: 60,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '雷撃で敵を貫く',
+    icon: 'card_biriketu_thunder'
+  },
+  {
+    id: 48,
+    name: 'バチバチ',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 2,
+    damage: 30,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '電気でビリビリ攻撃',
+    icon: 'card_biriketu_electric'
+  },
+  {
+    id: 49,
+    name: 'サンダーブレス',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 3,
+    damage: 50,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.AREA_ATTACK,
+    description: '雷の息で全体攻撃',
+    icon: 'card_biriketu_breath'
+  },
+
+  // レベル6以降の進化カード
+  {
+    id: 50,
+    name: 'スパーク',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 1,
+    damage: 12,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'より強い電気の一撃',
+    icon: 'card_biriketu_spark_evolved'
+  },
+  {
+    id: 51,
+    name: 'ライトニング',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 3,
+    damage: 70,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '強化された雷撃',
+    icon: 'card_biriketu_lightning'
+  },
+  {
+    id: 52,
+    name: 'エレクトリック',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 2,
+    damage: 35,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '進化した電撃攻撃',
+    icon: 'card_biriketu_electric_evolved'
+  },
+  {
+    id: 53,
+    name: 'チェインライトニング',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 1,
+    damage: 15,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '連鎖する稲妻',
+    icon: 'card_biriketu_chain_lightning'
+  },
+  {
+    id: 54,
+    name: 'サンダーストーム',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 3,
+    damage: 80,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '雷雲による強烈な一撃',
+    icon: 'card_biriketu_thunderstorm'
+  },
+  {
+    id: 55,
+    name: 'ボルトストライク',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 2,
+    damage: 40,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '電撃による強力な一撃',
+    icon: 'card_biriketu_bolt_strike'
+  },
+  {
+    id: 56,
+    name: 'ライトニングフィールド',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 3,
+    damage: 60,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.AREA_ATTACK,
+    description: '電撃の場で全体攻撃',
+    icon: 'card_biriketu_lightning_field'
   }
 ]

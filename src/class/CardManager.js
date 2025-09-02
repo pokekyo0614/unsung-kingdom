@@ -1,7 +1,8 @@
 import config from '../data/config'
 import cards from '../data/cards'
-import monsters from '../data/monsters'
+import monsters, { getMonsterCardPack } from '../data/monsters'
 import storage from '../data/storage'
+import { CARD_EFFECTS } from '../data/elements'
 
 export default class CardManager {
   constructor (scene) {
@@ -66,10 +67,14 @@ export default class CardManager {
     // MonsterFormationで選択されたモンスターのIDからカードパックを取得
     if (storage.state.selectedMonsters) {
       storage.state.selectedMonsters.forEach(monsterId => {
+        // 所有しているモンスター（レベル付き）を取得
+        const ownedMonster = storage.state.monsters.find(m => m.monster_id === monsterId)
         const monster = monsters.find(m => m.id === monsterId)
-        if (monster && monster.cardPack) {
-          console.log('Adding cardPack from selected monster:', monster.name, monster.cardPack)
-          allCards.push(...monster.cardPack)
+        if (monster && ownedMonster) {
+          // レベル別カードパック取得システムを使用
+          const cardPack = getMonsterCardPack(monsterId, ownedMonster.level)
+          console.log('Adding cardPack from selected monster:', monster.name, cardPack, 'Level:', ownedMonster.level)
+          allCards.push(...cardPack)
         }
       })
     }
@@ -166,14 +171,14 @@ export default class CardManager {
       }
       
       // 属性表示（色で表現）
-      let elementColor = 0x888888 // デフォルト色
+      let elementColor = 0x888888 // デフォルト色（無色）
       switch (card.element) {
         case 'fire': elementColor = 0xff4444; break
         case 'water': elementColor = 0x4444ff; break
-        case 'earth': elementColor = 0x44aa44; break
-        case 'air': elementColor = 0xaaaaff; break
+        case 'wood': elementColor = 0x44aa44; break
         case 'light': elementColor = 0xffffaa; break
-        case 'dark': elementColor = 0x444444; break
+        case 'dark': elementColor = 0x333333; break
+        case 'colorless': elementColor = 0x888888; break
       }
       
       const elementIndicator = this.scene.add.rectangle(slot.x + 30, slot.y - 50, 8, 8, elementColor, 1)
@@ -249,13 +254,44 @@ export default class CardManager {
     this.discardPile.push(card)
     this.updateDiscardDisplay()
     
-    // ダメージ処理
-    if (card.damage > 0) {
-      this.scene.enemyManager.dealDamageToLowestHPEnemy(card.damage)
+    // エフェクト処理
+    this.executeCardEffect(card)
+    
+    // パッシブスキル: カードプレイ時のカードドロー効果
+    if (this.scene.passiveSkills && this.scene.passiveSkills.shouldDrawOnCardPlay()) {
+      this.drawCards(1)
     }
     
     // 全カードスロットの表示を更新（エナジー不足チェック）
     this.refreshAllCardSlots()
+  }
+
+  // カードエフェクトを実行する
+  executeCardEffect (card) {
+    // パッシブスキルによるカード威力ボーナスを適用
+    const finalDamage = this.scene.passiveSkills ? 
+      this.scene.passiveSkills.applyCardPowerBonus(card.damage) : 
+      card.damage
+
+    // 全体攻撃の場合
+    if (card.effect === CARD_EFFECTS.AREA_ATTACK) {
+      if (finalDamage > 0) {
+        console.log(`Playing area attack card: ${card.name} for ${finalDamage} damage (base: ${card.damage})`)
+        this.scene.enemyManager.dealAreaDamage(finalDamage)
+        // 全体攻撃の場合は選択をクリア（不要なため）
+        this.scene.clearTargetSelection()
+      }
+    }
+    // 通常の単体攻撃またはエフェクトなしの場合
+    else if (finalDamage > 0) {
+      // 選択された敵がいればその敵を攻撃、いなければ最小HPの敵を攻撃
+      if (this.scene.selectedTarget && this.scene.selectedTarget.currentHP > 0) {
+        this.scene.enemyManager.dealDamageToEnemy(this.scene.selectedTarget, finalDamage)
+        // 攻撃後も選択状態を維持
+      } else {
+        this.scene.enemyManager.dealDamageToLowestHPEnemy(finalDamage)
+      }
+    }
   }
 
   // 捨て札パイル表示を更新
@@ -411,14 +447,14 @@ export default class CardManager {
       }
       
       // 属性表示
-      let elementColor = 0x888888
+      let elementColor = 0x888888 // デフォルト色（無色）
       switch (card.element) {
         case 'fire': elementColor = 0xff4444; break
         case 'water': elementColor = 0x4444ff; break
-        case 'earth': elementColor = 0x44aa44; break
-        case 'air': elementColor = 0xaaaaff; break
+        case 'wood': elementColor = 0x44aa44; break
         case 'light': elementColor = 0xffffaa; break
-        case 'dark': elementColor = 0x444444; break
+        case 'dark': elementColor = 0x333333; break
+        case 'colorless': elementColor = 0x888888; break
       }
       
       const elementIndicator = this.scene.add.rectangle(cardX + 30, cardY - 50, 8, 8, elementColor, 1)
