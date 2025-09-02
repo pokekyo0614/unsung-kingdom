@@ -95,6 +95,12 @@ export default class CardBattleScene extends Phaser.Scene {
     this.maxEnergy = 4
     this.currentEnergy = this.maxEnergy
     
+    // Initialize block values
+    this.playerBlock = 0
+    
+    // Initialize damage draw tracking
+    this.damageDrawUsedThisTurn = false
+    
     // Energy text display
     this.energyText = this.add.text(energyAreaX, energyAreaY, `${this.currentEnergy}/${this.maxEnergy}`, {
       fontSize: 20,
@@ -104,6 +110,27 @@ export default class CardBattleScene extends Phaser.Scene {
     
     // Energy label
     this.energyLabel = this.add.text(energyAreaX, energyAreaY - 30, 'エナジー', {
+      fontSize: 14,
+      fontFamily: config.FONTS.UI,
+      fill: '#FFFFFF'
+    }).setOrigin(0.5, 0.5)
+    
+    // Block display area (right side of card slots)
+    const blockAreaX = startX + totalWidth + 120
+    const blockAreaY = slotY
+    
+    this.blockArea = this.add.rectangle(blockAreaX, blockAreaY, 80, 100, 0x2266cc, 1)
+    this.blockArea.setStrokeStyle(2, 0x4488ee)
+    
+    // Block text display
+    this.blockText = this.add.text(blockAreaX, blockAreaY, `${this.playerBlock}`, {
+      fontSize: 20,
+      fontFamily: config.FONTS.UI,
+      fill: '#FFFFFF'
+    }).setOrigin(0.5, 0.5)
+    
+    // Block label
+    this.blockLabel = this.add.text(blockAreaX, blockAreaY - 30, 'ブロック', {
       fontSize: 14,
       fontFamily: config.FONTS.UI,
       fill: '#FFFFFF'
@@ -250,41 +277,66 @@ export default class CardBattleScene extends Phaser.Scene {
     this.energyText.setText(`${this.currentEnergy}/${this.maxEnergy}`)
   }
 
-  // プレイヤーのHPにダメージを与える
+  // プレイヤーのHPにダメージを与える（ブロック対応）
   takeDamage (damage) {
-    // 現在のHPを計算
-    const { currentHP, maxHP } = this.calculateCombinedHP()
+    // パッシブスキルによるダメージ軽減を適用
+    const damageReduction = this.passiveSkills.getDamageReduction()
+    const reducedDamage = Math.floor(damage * damageReduction)
     
-    // ダメージを適用（実際の適用はstorageの値を変更）
-    let remainingDamage = damage
+    console.log(`Taking ${damage} damage, reduced to ${reducedDamage} (reduction: ${damageReduction}), current block: ${this.playerBlock}`)
     
-    // まず主人公パーティのHPから減らす
-    if (storage.state.battlers && remainingDamage > 0) {
-      for (let battler of storage.state.battlers) {
-        if (remainingDamage <= 0) break
-        const damageToThisBattler = Math.min(battler.hp, remainingDamage)
-        battler.hp -= damageToThisBattler
-        remainingDamage -= damageToThisBattler
-      }
+    let remainingDamage = reducedDamage
+    
+    // まずブロックからダメージを減らす
+    if (this.playerBlock > 0) {
+      const blockDamage = Math.min(this.playerBlock, remainingDamage)
+      this.playerBlock -= blockDamage
+      remainingDamage -= blockDamage
+      console.log(`Block absorbed ${blockDamage} damage, remaining block: ${this.playerBlock}`)
     }
     
-    // 残りダメージがあればモンスターのHPから減らす
-    if (storage.state.selectedMonsters && remainingDamage > 0) {
-      for (let monsterId of storage.state.selectedMonsters) {
-        if (remainingDamage <= 0) break
-        // 注意: 実際のモンスターHPの変更は別の仕組みで実装する必要がある
-        // ここは基本モンスターデータを変更するのではなく、一時的なHP管理が必要
-        const baseMonster = monsters.find(m => m.id === monsterId)
-        if (baseMonster) {
-          const damageToThisMonster = Math.min(baseMonster.hp, remainingDamage)
-          // TODO: 実際のHP変更ロジックの実装が必要
-          remainingDamage -= damageToThisMonster
+    // ブロック表示を更新
+    this.updateBlockDisplay()
+    
+    // 残りダメージがあればHPから減らす
+    if (remainingDamage > 0) {
+      console.log(`Remaining ${remainingDamage} damage to HP`)
+      
+      // まず主人公パーティのHPから減らす
+      if (storage.state.battlers && remainingDamage > 0) {
+        for (let battler of storage.state.battlers) {
+          if (remainingDamage <= 0) break
+          const damageToThisBattler = Math.min(battler.hp, remainingDamage)
+          battler.hp -= damageToThisBattler
+          remainingDamage -= damageToThisBattler
+        }
+      }
+      
+      // 残りダメージがあればモンスターのHPから減らす
+      if (storage.state.selectedMonsters && remainingDamage > 0) {
+        for (let monsterId of storage.state.selectedMonsters) {
+          if (remainingDamage <= 0) break
+          // 注意: 実際のモンスターHPの変更は別の仕組みで実装する必要がある
+          // ここは基本モンスターデータを変更するのではなく、一時的なHP管理が必要
+          const baseMonster = monsters.find(m => m.id === monsterId)
+          if (baseMonster) {
+            const damageToThisMonster = Math.min(baseMonster.hp, remainingDamage)
+            // TODO: 実際のHP変更ロジックの実装が必要
+            remainingDamage -= damageToThisMonster
+          }
         }
       }
     }
     
     // HP表示を更新
     this.updateHPDisplay()
+    
+    // ダメージを受けた時のカードドロー効果（HPが減った場合のみ）
+    if (remainingDamage < reducedDamage && this.passiveSkills.shouldDrawOnDamage() && !this.damageDrawUsedThisTurn) {
+      console.log('Drawing card from damage passive skill')
+      this.cardManager.drawCards(1)
+      this.damageDrawUsedThisTurn = true
+    }
     
     // ゲームオーバー判定
     const newHP = this.calculateCombinedHP()
@@ -379,6 +431,9 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // 敵のターンを終了
   endEnemyTurn () {
+    // 敵ターン終了時にプレイヤーのブロックをクリア
+    this.clearPlayerBlockAtTurnEnd()
+    
     this.currentTurn = 'player'
     this.updateTurnDisplay()
     
@@ -394,6 +449,15 @@ export default class CardBattleScene extends Phaser.Scene {
     // パッシブスキルによるエナジーボーナスを適用
     const energyBonus = this.passiveSkills.getTurnStartEnergyBonus()
     this.currentEnergy += energyBonus
+    
+    // パッシブスキルによるターン開始時ブロック付与を適用
+    const turnStartBlock = this.passiveSkills.getTurnStartBlock()
+    if (turnStartBlock > 0) {
+      this.addPlayerBlock(turnStartBlock)
+    }
+    
+    // ダメージドロー使用フラグをリセット
+    this.damageDrawUsedThisTurn = false
     
     this.updateEnergyDisplay()
     
@@ -580,6 +644,31 @@ export default class CardBattleScene extends Phaser.Scene {
         }
       })
       this.targetIndicators = []
+    }
+  }
+
+  // ブロック管理メソッド群
+  
+  // プレイヤーにブロックを追加
+  addPlayerBlock (amount) {
+    this.playerBlock += amount
+    this.updateBlockDisplay()
+    console.log(`Added ${amount} block to player, total: ${this.playerBlock}`)
+  }
+  
+  // ブロック表示を更新
+  updateBlockDisplay () {
+    if (this.blockText) {
+      this.blockText.setText(`${this.playerBlock}`)
+    }
+  }
+  
+  // ターン終了時にプレイヤーのブロックをクリア
+  clearPlayerBlockAtTurnEnd () {
+    if (this.playerBlock > 0) {
+      console.log(`Clearing ${this.playerBlock} block at turn end`)
+      this.playerBlock = 0
+      this.updateBlockDisplay()
     }
   }
 

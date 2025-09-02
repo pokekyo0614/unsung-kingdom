@@ -19,7 +19,8 @@ export const CARD_EFFECTS = {
   AREA_ATTACK: 'area_attack',  // 全体攻撃
   HEAL: 'heal',          // 回復
   BUFF: 'buff',          // バフ効果
-  DEBUFF: 'debuff'       // デバフ効果
+  DEBUFF: 'debuff',      // デバフ効果
+  NEXT_DAMAGE_BOOST: 'next_damage_boost'  // 次のダメージ増加効果
 }
 
 export default ELEMENTS

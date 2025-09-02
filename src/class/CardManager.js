@@ -282,6 +282,31 @@ export default class CardManager {
         this.scene.clearTargetSelection()
       }
     }
+    // 次のダメージ増加効果の場合
+    else if (card.effect === CARD_EFFECTS.NEXT_DAMAGE_BOOST) {
+      if (finalDamage > 0) {
+        // 通常のダメージを与える
+        let targetEnemy = null
+        if (this.scene.selectedTarget && this.scene.selectedTarget.currentHP > 0) {
+          targetEnemy = this.scene.selectedTarget
+          this.scene.enemyManager.dealDamageToEnemy(targetEnemy, finalDamage)
+        } else {
+          targetEnemy = this.scene.enemyManager.dealDamageToLowestHPEnemy(finalDamage)
+        }
+        
+        // ダメージボーナス効果を適用
+        if (targetEnemy && card.effectValue > 0) {
+          targetEnemy.nextDamageBonus += card.effectValue
+          console.log(`Applied ${card.effectValue} next damage bonus to ${targetEnemy.data.name}`)
+          
+          // 視覚的なエフェクトを表示
+          this.showDebuffEffect(targetEnemy)
+          
+          // デバフアイコンを更新
+          this.scene.enemyManager.updateEnemyDebuffDisplay(targetEnemy)
+        }
+      }
+    }
     // 通常の単体攻撃またはエフェクトなしの場合
     else if (finalDamage > 0) {
       // 選択された敵がいればその敵を攻撃、いなければ最小HPの敵を攻撃
@@ -292,6 +317,30 @@ export default class CardManager {
         this.scene.enemyManager.dealDamageToLowestHPEnemy(finalDamage)
       }
     }
+  }
+
+  // デバフエフェクトの視覚的表示
+  showDebuffEffect (enemy) {
+    // 敵の上に小さなエフェクトを表示
+    const effectText = this.scene.add.text(enemy.sprite.x, enemy.sprite.y - 80, '+傷', {
+      fontSize: 16,
+      fontFamily: config.FONTS.UI,
+      fill: '#ff6666',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5, 0.5)
+    
+    // フェードアウトアニメーション
+    this.scene.add.tween({
+      targets: effectText,
+      y: enemy.sprite.y - 100,
+      alpha: 0,
+      duration: 1500,
+      ease: 'Power2',
+      onComplete: () => {
+        effectText.destroy()
+      }
+    })
   }
 
   // 捨て札パイル表示を更新

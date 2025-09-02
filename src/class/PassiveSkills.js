@@ -30,6 +30,80 @@ export default class PassiveSkills {
     return currentFloor === totalFloors
   }
 
+  // レベル取得メソッド
+  getMonsterLevel(monsterId) {
+    console.log(`Getting level for monster ID ${monsterId}`)
+    console.log('storage.state.monsters:', storage.state.monsters)
+    
+    if (!storage.state.monsters) {
+      console.log('storage.state.monsters is null/undefined, returning level 1')
+      return 1
+    }
+    
+    const ownedMonster = storage.state.monsters.find(m => m.monster_id === monsterId)
+    console.log(`Found monster data:`, ownedMonster)
+    
+    // levelプロパティが存在しない、またはundefinedの場合は1を返す
+    const level = (ownedMonster && ownedMonster.level !== undefined) ? ownedMonster.level : 1
+    console.log(`Final level for monster ${monsterId}: ${level}`)
+    
+    return level
+  }
+
+  // スライムのレベル別パッシブスキル効果を取得
+  getSlimePassiveEffects(level) {
+    const effects = {
+      damageReduction: 1.0, // 1.0 = 軽減なし
+      turnStartBlock: 0,
+      drawOnDamage: false
+    }
+
+    if (level >= 1) {
+      // レベル1-2: ダメージ軽減0.9倍
+      effects.damageReduction = 0.9
+    }
+    if (level >= 3) {
+      // レベル3: ダメージ軽減0.88倍
+      effects.damageReduction = 0.88
+    }
+    if (level >= 4) {
+      // レベル4: ターン開始時ブロック20
+      effects.turnStartBlock = 20
+    }
+    if (level >= 5) {
+      // レベル5: ダメージ軽減0.85倍、ブロック30
+      effects.damageReduction = 0.85
+      effects.turnStartBlock = 30
+    }
+    if (level >= 6) {
+      // レベル6: 効果維持
+      effects.damageReduction = 0.85
+      effects.turnStartBlock = 30
+    }
+    if (level >= 7) {
+      // レベル7: ブロック50、ダメージ時カードドロー
+      effects.turnStartBlock = 50
+      effects.drawOnDamage = true
+    }
+    if (level >= 8) {
+      // レベル8: ダメージ軽減0.82倍、ブロック70
+      effects.damageReduction = 0.82
+      effects.turnStartBlock = 70
+    }
+    if (level >= 9) {
+      // レベル9: 効果維持
+      effects.damageReduction = 0.82
+      effects.turnStartBlock = 70
+    }
+    if (level >= 10) {
+      // レベル10: 覚醒 - ダメージ軽減0.6倍、ブロック100
+      effects.damageReduction = 0.6
+      effects.turnStartBlock = 100
+    }
+
+    return effects
+  }
+
   // ビリケツのレベル別パッシブスキル効果を取得
   getBiriketzuPassiveEffects(level) {
     const effects = {
@@ -87,26 +161,38 @@ export default class PassiveSkills {
   calculatePassiveEffects() {
     const isBoss = this.isBossFloor()
     
-    if (!isBoss) {
-      return {
-        cardPowerBonus: 0,
-        energyBonus: 0,
-        drawOnCardPlay: false
-      }
-    }
-
     let totalCardPowerBonus = 0
     let totalEnergyBonus = 0
     let hasDrawOnCardPlay = false
+    
+    // スライム用の効果
+    let damageReduction = 1.0
+    let turnStartBlock = 0
+    let hasDrawOnDamage = false
 
     // ストレージから選択されたモンスターをチェック
     if (storage.state.selectedMonsters) {
       storage.state.selectedMonsters.forEach(monsterId => {
-        if (monsterId === 7) { // ビリケツのID
-          const effects = this.getBiriketzuPassiveEffects(1) // レベル1で実装
-          totalCardPowerBonus = Math.max(totalCardPowerBonus, effects.cardPowerBonus)
-          totalEnergyBonus = Math.max(totalEnergyBonus, effects.energyBonus)
-          if (effects.drawOnCardPlay) {
+        // スライム（ID: 1）の処理
+        if (monsterId === 1) {
+          const level = this.getMonsterLevel(monsterId)
+          const slimeEffects = this.getSlimePassiveEffects(level)
+          
+          // スライムの効果は常に有効
+          damageReduction = Math.min(damageReduction, slimeEffects.damageReduction)
+          turnStartBlock = Math.max(turnStartBlock, slimeEffects.turnStartBlock)
+          if (slimeEffects.drawOnDamage) {
+            hasDrawOnDamage = true
+          }
+        }
+        
+        // ビリケツ（ID: 7）の処理（ボスフロア限定）
+        if (monsterId === 7 && isBoss) {
+          const level = this.getMonsterLevel(monsterId)
+          const biriketzuEffects = this.getBiriketzuPassiveEffects(level)
+          totalCardPowerBonus = Math.max(totalCardPowerBonus, biriketzuEffects.cardPowerBonus)
+          totalEnergyBonus = Math.max(totalEnergyBonus, biriketzuEffects.energyBonus)
+          if (biriketzuEffects.drawOnCardPlay) {
             hasDrawOnCardPlay = true
           }
         }
@@ -116,7 +202,10 @@ export default class PassiveSkills {
     return {
       cardPowerBonus: totalCardPowerBonus,
       energyBonus: totalEnergyBonus,
-      drawOnCardPlay: hasDrawOnCardPlay
+      drawOnCardPlay: hasDrawOnCardPlay,
+      damageReduction: damageReduction,
+      turnStartBlock: turnStartBlock,
+      drawOnDamage: hasDrawOnDamage
     }
   }
 
@@ -136,6 +225,41 @@ export default class PassiveSkills {
   shouldDrawOnCardPlay() {
     const effects = this.calculatePassiveEffects()
     return effects.drawOnCardPlay
+  }
+
+  // ダメージ軽減率を取得
+  getDamageReduction() {
+    const effects = this.calculatePassiveEffects()
+    
+    // デバッグ情報を出力
+    console.log('=== Passive Skills Debug Info ===')
+    console.log('Selected monsters:', storage.state.selectedMonsters)
+    if (storage.state.selectedMonsters) {
+      storage.state.selectedMonsters.forEach(monsterId => {
+        const level = this.getMonsterLevel(monsterId)
+        console.log(`Monster ID ${monsterId}, Level: ${level}`)
+        if (monsterId === 1) {
+          const slimeEffects = this.getSlimePassiveEffects(level)
+          console.log(`Slime effects:`, slimeEffects)
+        }
+      })
+    }
+    console.log('Final damage reduction:', effects.damageReduction)
+    console.log('=======================')
+    
+    return effects.damageReduction
+  }
+
+  // ターン開始時ブロック量を取得
+  getTurnStartBlock() {
+    const effects = this.calculatePassiveEffects()
+    return effects.turnStartBlock
+  }
+
+  // ダメージ時のドロー効果があるかチェック
+  shouldDrawOnDamage() {
+    const effects = this.calculatePassiveEffects()
+    return effects.drawOnDamage
   }
 
   // パッシブスキルの説明テキストを取得（デバッグ用）

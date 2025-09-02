@@ -8,6 +8,23 @@ import { ELEMENTS } from './elements'
 
 // レベル別カードパック取得関数
 export function getMonsterCardPack(monsterId, level) {
+  // スライム(ID: 1)のレベル別カードパック
+  if (monsterId === 1) {
+    if (level >= 10) {
+      // レベル10: 全カード最終進化
+      return [60, 60, 61, 62, 58] // 超粘液×2、アシッドボム、メルトダウン、弱者の一撃
+    } else if (level >= 9) {
+      // レベル9: 弱酸→濃硫酸、強酸→溶解液、たいあたり→弱者の一撃
+      return [59, 59, 61, 62, 58] // ねばねば×2、アシッドボム、メルトダウン、弱者の一撃
+    } else if (level >= 6) {
+      // レベル6: ぬめぬめ→ねばねば
+      return [59, 59, 2, 3, 4] // ねばねば×2、弱酸、強酸、たいあたり
+    } else {
+      // レベル1-5: 基本カード
+      return [1, 1, 2, 3, 4] // ぬめぬめ×2、弱酸、強酸、たいあたり
+    }
+  }
+  
   // ビリケツ(ID: 7)のレベル別カードパック
   if (monsterId === 7) {
     if (level >= 10) {
@@ -32,6 +49,19 @@ export function getMonsterCardPack(monsterId, level) {
 
 // レベル別ステータス取得関数
 export function getMonsterStats(monsterId, level) {
+  // スライム(ID: 1)のレベル別ステータス
+  if (monsterId === 1) {
+    const hpByLevel = {
+      1: 60, 2: 70, 3: 80, 4: 90, 5: 100,
+      6: 110, 7: 120, 8: 130, 9: 140, 10: 150
+    }
+    
+    return {
+      hp: hpByLevel[level] || 60,
+      passiveSkill: '' // 将来実装予定
+    }
+  }
+  
   // ビリケツ(ID: 7)のレベル別ステータス
   if (monsterId === 7) {
     const hpByLevel = {
@@ -67,15 +97,15 @@ export function getMonsterStats(monsterId, level) {
 const monstersData = [
   {
     id: 1,
-    name: 'Slime',
+    name: 'スライム',
     level: 1, // デフォルトレベル
-    hp: 100,
+    hp: 60,
     icon: 'monster_slime',
-    description: 'A basic gelatinous creature',
-    cardPack: [1, 2, 3, 4, 5], // スライム専用カードパック
+    description: '敵から受けるダメージを軽減し、粘り強く戦う防御のスペシャリスト',
+    cardPack: [1, 1, 2, 3, 4], // スライム専用カードパック
     passiveSkill: '', // 将来実装予定
     rarity: 'common',
-    element: ELEMENTS.COLORLESS
+    element: ELEMENTS.WATER
   },
   {
     id: 2,

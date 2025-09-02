@@ -19,58 +19,48 @@ export default [
   // スライム専用カードパック (ID: 1-5)
   {
     id: 1,
-    name: t('card.slimeAttack'),
-    element: CARD_ELEMENTS.COLORLESS,
+    name: 'ぬめぬめ',
+    element: CARD_ELEMENTS.WATER,
     cost: 1,
-    damage: 15,
+    damage: 10,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
-    description: t('card.slimeAttackDesc'),
-    icon: 'card_slime_attack'
+    effect: '',
+    description: '粘液で軽い攻撃',
+    icon: 'card_slime_sticky'
   },
   {
     id: 2,
-    name: t('card.slimeBounce'),
-    element: CARD_ELEMENTS.COLORLESS,
+    name: '弱酸',
+    element: CARD_ELEMENTS.WATER,
     cost: 2,
-    damage: 10,
+    damage: 20,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
-    description: t('card.slimeBounceDesc'),
-    icon: 'card_slime_bounce'
+    effect: '',
+    description: '弱い酸で溶かす',
+    icon: 'card_slime_acid'
   },
   {
     id: 3,
-    name: t('card.slimeHeal'),
-    element: CARD_ELEMENTS.COLORLESS,
-    cost: 2,
-    damage: 5,
+    name: '強酸',
+    element: CARD_ELEMENTS.WATER,
+    cost: 3,
+    damage: 50,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
-    description: t('card.slimeHealDesc'),
-    icon: 'card_slime_heal'
+    effect: CARD_EFFECTS.NEXT_DAMAGE_BOOST,
+    effectValue: 10,
+    description: '強い酸でダメージ、次に受けるダメージ+10',
+    icon: 'card_slime_strong_acid'
   },
   {
     id: 4,
-    name: t('card.slimeSplit'),
-    element: CARD_ELEMENTS.COLORLESS,
+    name: 'たいあたり',
+    element: CARD_ELEMENTS.WATER,
     cost: 3,
-    damage: 8,
+    damage: 60,
     type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
-    description: t('card.slimeSplitDesc'),
-    icon: 'card_slime_split'
-  },
-  {
-    id: 5,
-    name: t('card.slimeShield'),
-    element: CARD_ELEMENTS.COLORLESS,
-    cost: 1,
-    damage: 5,
-    type: CARD_TYPES.MONSTER,
-    effect: '', // 将来実装予定
-    description: t('card.slimeShieldDesc'),
-    icon: 'card_slime_shield'
+    effect: '',
+    description: '体当たりで攻撃',
+    icon: 'card_slime_tackle'
   },
 
   // ゴブリン専用カードパック (ID: 6-10)
@@ -596,5 +586,63 @@ export default [
     effect: CARD_EFFECTS.AREA_ATTACK,
     description: '電撃の場で全体攻撃',
     icon: 'card_biriketu_lightning_field'
+  },
+
+  // スライム進化カード (ID: 58-62)
+  {
+    id: 58,
+    name: '弱者の一撃',
+    element: CARD_ELEMENTS.WATER,
+    cost: 4,
+    damage: 120,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '弱者による渾身の一撃',
+    icon: 'card_slime_desperate_strike'
+  },
+  {
+    id: 59,
+    name: 'ねばねば',
+    element: CARD_ELEMENTS.WATER,
+    cost: 1,
+    damage: 12,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'より粘り気のある粘液攻撃',
+    icon: 'card_slime_sticky_enhanced'
+  },
+  {
+    id: 60,
+    name: '超粘液',
+    element: CARD_ELEMENTS.WATER,
+    cost: 1,
+    damage: 15,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '最上級の粘液による攻撃',
+    icon: 'card_slime_super_sticky'
+  },
+  {
+    id: 61,
+    name: 'アシッドボム',
+    element: CARD_ELEMENTS.WATER,
+    cost: 2,
+    damage: 30,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '酸の爆弾で強力な攻撃',
+    icon: 'card_slime_acid_bomb'
+  },
+  {
+    id: 62,
+    name: 'メルトダウン',
+    element: CARD_ELEMENTS.WATER,
+    cost: 3,
+    damage: 70,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.NEXT_DAMAGE_BOOST,
+    effectValue: 20,
+    description: '溶解液で強力攻撃、次に受けるダメージ+20',
+    icon: 'card_slime_meltdown'
   }
 ]

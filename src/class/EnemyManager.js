@@ -107,16 +107,44 @@ export default class EnemyManager {
       nameText: nameText,
       currentHP: monsterData.hp,
       maxHP: monsterData.hp,
+      currentBlock: 0, // 敵のブロック値を初期化
+      nextDamageBonus: 0, // 次のダメージボーナスを初期化
       data: monsterData
     })
   }
 
-  // 指定された敵にダメージを与える
+  // 指定された敵にダメージを与える（ブロック対応）
   dealDamageToEnemy (enemy, damage) {
     if (enemy && enemy.currentHP > 0) {
-      enemy.currentHP -= damage
-      if (enemy.currentHP < 0) enemy.currentHP = 0
+      // 次のダメージボーナスを適用
+      let totalDamage = damage
+      if (enemy.nextDamageBonus > 0) {
+        totalDamage += enemy.nextDamageBonus
+        console.log(`Applied ${enemy.nextDamageBonus} bonus damage to ${enemy.data.name}. Total: ${totalDamage}`)
+        enemy.nextDamageBonus = 0 // ボーナスを消費
+      }
+      
+      let remainingDamage = totalDamage
+      
+      // まずブロックからダメージを減らす
+      if (enemy.currentBlock > 0) {
+        const blockDamage = Math.min(enemy.currentBlock, remainingDamage)
+        enemy.currentBlock -= blockDamage
+        remainingDamage -= blockDamage
+        console.log(`Enemy ${enemy.data.name} block absorbed ${blockDamage} damage, remaining block: ${enemy.currentBlock}`)
+      }
+      
+      // 残りダメージをHPから減らす
+      if (remainingDamage > 0) {
+        enemy.currentHP -= remainingDamage
+        if (enemy.currentHP < 0) enemy.currentHP = 0
+        console.log(`Enemy ${enemy.data.name} took ${remainingDamage} HP damage`)
+      }
+      
       this.updateEnemyHP(enemy)
+      
+      // デバフ表示を更新
+      this.updateEnemyDebuffDisplay(enemy)
       
       // 敵が倒された場合の処理
       if (enemy.currentHP <= 0) {
@@ -136,7 +164,9 @@ export default class EnemyManager {
     const target = this.findLowestHPEnemy()
     if (target) {
       this.dealDamageToEnemy(target, damage)
+      return target
     }
+    return null
   }
 
   // 全体攻撃：生きている全ての敵にダメージを与える
@@ -235,6 +265,26 @@ export default class EnemyManager {
     enemy.hpText.setText(`${enemy.currentHP}/${enemy.maxHP}`)
   }
 
+  // 敵のデバフ表示を更新
+  updateEnemyDebuffDisplay (enemy) {
+    // 既存のデバフアイコンがあれば削除
+    if (enemy.debuffIcon) {
+      enemy.debuffIcon.destroy()
+      enemy.debuffIcon = null
+    }
+    
+    // 次のダメージボーナスがある場合、デバフアイコンを表示
+    if (enemy.nextDamageBonus > 0) {
+      enemy.debuffIcon = this.scene.add.text(enemy.sprite.x + 25, enemy.sprite.y - 25, '傷', {
+        fontSize: 12,
+        fontFamily: config.FONTS.UI,
+        fill: '#ff6666',
+        stroke: '#000000',
+        strokeThickness: 1
+      }).setOrigin(0.5, 0.5)
+    }
+  }
+
   // 倒された敵を削除
   removeDefeatedEnemy (defeatedEnemy) {
     // アイテムドロップ処理
@@ -251,6 +301,12 @@ export default class EnemyManager {
     defeatedEnemy.hpBarBg.setVisible(false)
     defeatedEnemy.hpText.setVisible(false)
     defeatedEnemy.nameText.setVisible(false)
+    
+    // デバフアイコンも削除
+    if (defeatedEnemy.debuffIcon) {
+      defeatedEnemy.debuffIcon.destroy()
+      defeatedEnemy.debuffIcon = null
+    }
   }
 
   processItemDrop (defeatedEnemy) {
