@@ -124,6 +124,18 @@ export default class EnemyManager {
         enemy.nextDamageBonus = 0 // ボーナスを消費
       }
       
+      // ちびドワーフの毒マーカー対象への追加ダメージを適用
+      if (this.scene.passiveSkills) {
+        const poisonBonus = this.scene.passiveSkills.getPoisonBonusDamage(enemy.id)
+        const poisonAttackBonus = this.scene.passiveSkills.getPoisonAttackBonus(enemy.id)
+        const totalPoisonBonus = poisonBonus + poisonAttackBonus
+        
+        if (totalPoisonBonus > 0) {
+          totalDamage += totalPoisonBonus
+          console.log(`Applied chibi dwarf poison bonus ${totalPoisonBonus} damage to ${enemy.data.name}. Total: ${totalDamage}`)
+        }
+      }
+      
       let remainingDamage = totalDamage
       
       // まずブロックからダメージを減らす
@@ -431,7 +443,26 @@ export default class EnemyManager {
       if (enemy.hpBarBg) enemy.hpBarBg.destroy()
       if (enemy.hpText) enemy.hpText.destroy()
       if (enemy.nameText) enemy.nameText.destroy()
+      if (enemy.poisonIcon) enemy.poisonIcon.destroy()
     })
     this.enemies = []
+  }
+
+  // IDで敵を取得
+  getEnemyById (enemyId) {
+    return this.enemies.find(enemy => enemy.id === enemyId)
+  }
+
+  // 敵の表示を更新（HP表示など）
+  updateEnemyDisplay (enemyId) {
+    const enemy = this.getEnemyById(enemyId)
+    if (!enemy) return
+    
+    // HPバーとテキストの更新
+    if (enemy.hpBar && enemy.hpText) {
+      const hpPercent = enemy.currentHP / enemy.maxHP
+      enemy.hpBar.scaleX = Math.max(0, hpPercent)
+      enemy.hpText.setText(`${enemy.currentHP}/${enemy.maxHP}`)
+    }
   }
 }

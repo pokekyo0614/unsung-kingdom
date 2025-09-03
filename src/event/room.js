@@ -8,15 +8,20 @@ const setDefaultWeapon = state => {
 export const execChapterBeginEvents = (scene, book) => {
   const chapter = scene.storage.state.chapter
   const state = scene.storage.state.event.chapter_begin
-  if (state[chapter]) return setBookEvent(scene, book, chapter)
+  
+  // 一時的にチャプター開始イベントを無効化
+  // if (state[chapter]) return setBookEvent(scene, book, chapter)
   scene.francisca.setPosition(655, 440).setR('up').setTarget(null)
   scene.jaquelyn.setPosition(591, 440).setR('up').setTarget(null)
-  scene.ui.autoEvent(async () => {
-    await events[chapter](scene)
-    scene.ui.setChapterCreditFlag(true)
-    state[chapter] = true
-    setBookEvent(scene, book, chapter)
-  })
+  // scene.ui.autoEvent(async () => {
+  //   await events[chapter](scene)
+  //   scene.ui.setChapterCreditFlag(true)
+  //   state[chapter] = true
+  //   setBookEvent(scene, book, chapter)
+  // })
+  
+  // 直接本のイベントのみ設定
+  setBookEvent(scene, book, chapter)
 }
 
 const setBookEvent = (scene, book, chapter) => {

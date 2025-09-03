@@ -20,7 +20,10 @@ export const CARD_EFFECTS = {
   HEAL: 'heal',          // 回復
   BUFF: 'buff',          // バフ効果
   DEBUFF: 'debuff',      // デバフ効果
-  NEXT_DAMAGE_BOOST: 'next_damage_boost'  // 次のダメージ増加効果
+  NEXT_DAMAGE_BOOST: 'next_damage_boost',  // 次のダメージ増加効果
+  POISON: 'poison',      // 毒マーカー付与
+  FORGE_RANDOM: 'forge_random',  // 手札ランダムカード威力アップ
+  FORGE_ALL: 'forge_all'  // 手札全カード威力アップ
 }
 
 export default ELEMENTS

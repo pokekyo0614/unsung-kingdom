@@ -6,6 +6,9 @@ import storage from '../data/storage'
 export default class PassiveSkills {
   constructor(scene) {
     this.scene = scene
+    
+    // ちびドワーフのパッシブスキル状態管理
+    this.cardsPlayedThisBattle = 0  // このバトルでプレイしたカード数
   }
 
   // ボスフロア判定
@@ -157,6 +160,48 @@ export default class PassiveSkills {
     return effects
   }
 
+  // ちびドワーフのレベル別パッシブスキル効果を取得
+  getChibiDwarfPassiveEffects(level) {
+    const effects = {
+      cardPowerMultiplier: 1.0,   // カード威力倍率
+      poisonBonusDamage: 0,       // 毒マーカー対象への追加ダメージ
+      forgeOnCardPlay: 0,         // カードプレイ時の鍛冶効果
+      forgeInterval: 0,           // 鍛冶効果の発動間隔（プレイ回数）
+      poisonAttackBonus: 0        // レベル10専用：毒マーカー対象への攻撃時追加ダメージ
+    }
+
+    if (level >= 1) {
+      effects.cardPowerMultiplier = 1.1
+    }
+    if (level >= 3) {
+      effects.cardPowerMultiplier = 1.15
+    }
+    if (level >= 4) {
+      effects.poisonBonusDamage = 5
+    }
+    if (level >= 5) {
+      effects.cardPowerMultiplier = 1.2
+      effects.poisonBonusDamage = 7
+    }
+    if (level >= 7) {
+      effects.forgeInterval = 3
+      effects.forgeOnCardPlay = 5
+    }
+    if (level >= 8) {
+      effects.cardPowerMultiplier = 1.25
+      effects.poisonBonusDamage = 10
+    }
+    if (level >= 10) {
+      // レベル10: 覚醒
+      effects.cardPowerMultiplier = 1.5
+      effects.forgeInterval = 2
+      effects.forgeOnCardPlay = 5
+      effects.poisonAttackBonus = 10
+    }
+
+    return effects
+  }
+
   // パーティ内のビリケツのパッシブスキル効果を計算
   calculatePassiveEffects() {
     const isBoss = this.isBossFloor()
@@ -196,6 +241,12 @@ export default class PassiveSkills {
             hasDrawOnCardPlay = true
           }
         }
+        
+        // ちびドワーフ（ID: 8）の処理（常に有効）
+        if (monsterId === 8) {
+          const level = this.getMonsterLevel(monsterId)
+          this.chibidwarfEffects = this.getChibiDwarfPassiveEffects(level)
+        }
       })
     }
 
@@ -210,9 +261,26 @@ export default class PassiveSkills {
   }
 
   // カードの威力にパッシブスキルボーナスを適用
-  applyCardPowerBonus(basePower) {
+  applyCardPowerBonus(basePower, cardInstance = null) {
     const effects = this.calculatePassiveEffects()
-    return basePower + effects.cardPowerBonus
+    let finalPower = basePower + effects.cardPowerBonus
+    
+    // ちびドワーフの倍率効果を適用（ちびドワーフのカードのみ）
+    if (this.chibidwarfEffects && this.chibidwarfEffects.cardPowerMultiplier > 1.0 && cardInstance) {
+      const isChibiDwarfCard = this.isChibiDwarfCard(cardInstance)
+      if (isChibiDwarfCard) {
+        finalPower = Math.floor(finalPower * this.chibidwarfEffects.cardPowerMultiplier)
+        console.log(`Applied chibi dwarf card power multiplier ${this.chibidwarfEffects.cardPowerMultiplier}x to ${cardInstance.name}`)
+      }
+    }
+    
+    return finalPower
+  }
+
+  // ちびドワーフのカードかどうかを判定
+  isChibiDwarfCard(cardInstance) {
+    // ちびドワーフのカードID範囲: 63-72
+    return cardInstance && cardInstance.id >= 63 && cardInstance.id <= 72
   }
 
   // ターン開始時のエナジーボーナスを取得
@@ -284,5 +352,60 @@ export default class PassiveSkills {
     }
 
     return description.trim()
+  }
+
+  // ちびドワーフ用メソッド
+  // カードプレイ時の処理（鍛冶効果など）
+  onCardPlayed() {
+    this.cardsPlayedThisBattle++
+    
+    if (!this.chibidwarfEffects || this.chibidwarfEffects.forgeInterval === 0) {
+      return
+    }
+    
+    // 指定回数のカードをプレイした時に鍛冶効果を発動
+    if (this.cardsPlayedThisBattle % this.chibidwarfEffects.forgeInterval === 0) {
+      const powerBonus = this.chibidwarfEffects.forgeOnCardPlay
+      if (powerBonus > 0) {
+        // レベル10は全カード強化、それ以外はランダム
+        const isLevel10 = this.chibidwarfEffects.forgeInterval === 2
+        
+        if (isLevel10) {
+          this.scene.cardManager.enhanceAllCards(powerBonus, true) // バトル永続
+          console.log(`Chibi dwarf passive: Enhanced all cards (+${powerBonus}) - awakened ability`)
+        } else {
+          this.scene.cardManager.enhanceRandomCard(powerBonus, false) // ターン限定
+          console.log(`Chibi dwarf passive: Enhanced random card (+${powerBonus}) after ${this.cardsPlayedThisBattle} cards played`)
+        }
+      }
+    }
+  }
+
+  // 毒マーカー対象への追加ダメージを取得
+  getPoisonBonusDamage(targetEnemyId) {
+    if (!this.chibidwarfEffects || this.chibidwarfEffects.poisonBonusDamage === 0) {
+      return 0
+    }
+    
+    // 対象が毒マーカーを持っているかチェック
+    if (this.scene.hasPoisonMarker && this.scene.hasPoisonMarker(targetEnemyId)) {
+      return this.chibidwarfEffects.poisonBonusDamage
+    }
+    
+    return 0
+  }
+
+  // 毒マーカー対象への攻撃時追加ダメージ（レベル10専用）
+  getPoisonAttackBonus(targetEnemyId) {
+    if (!this.chibidwarfEffects || this.chibidwarfEffects.poisonAttackBonus === 0) {
+      return 0
+    }
+    
+    // 対象が毒マーカーを持っているかチェック
+    if (this.scene.hasPoisonMarker && this.scene.hasPoisonMarker(targetEnemyId)) {
+      return this.chibidwarfEffects.poisonAttackBonus
+    }
+    
+    return 0
   }
 }

@@ -644,5 +644,119 @@ export default [
     effectValue: 20,
     description: '溶解液で強力攻撃、次に受けるダメージ+20',
     icon: 'card_slime_meltdown'
+  },
+
+  // ちびドワーフ専用カードパック (ID: 63-73)
+  {
+    id: 63,
+    name: '手斧',
+    element: CARD_ELEMENTS.NONE,
+    cost: 1,
+    damage: 10,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'シンプルな手斧での攻撃',
+    icon: 'card_dwarf_handaxe'
+  },
+  {
+    id: 64,
+    name: '毒斧',
+    element: CARD_ELEMENTS.NONE,
+    cost: 2,
+    damage: 20,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.POISON,
+    description: 'ダメージを与えた敵に毒マーカーを付与。毒マーカーのある敵はターン終了時に10ダメージ、重複しない',
+    icon: 'card_dwarf_poisonaxe'
+  },
+  {
+    id: 65,
+    name: '刀鍛冶',
+    element: CARD_ELEMENTS.NONE,
+    cost: 1,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.FORGE_RANDOM,
+    effectValue: 10,
+    description: '手札のランダムなカード1枚の威力を+10する',
+    icon: 'card_dwarf_forge'
+  },
+  {
+    id: 66,
+    name: '身の丈に合わない大斧',
+    element: CARD_ELEMENTS.NONE,
+    cost: 4,
+    damage: 90,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '高コストだが強力な一撃',
+    icon: 'card_dwarf_greataxe'
+  },
+  {
+    id: 67,
+    name: 'ドワーフアックス',
+    element: CARD_ELEMENTS.NONE,
+    cost: 1,
+    damage: 12,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'ドワーフの技術で強化された手斧',
+    icon: 'card_dwarf_dwarfaxe'
+  },
+  {
+    id: 68,
+    name: 'ベノムアックス',
+    element: CARD_ELEMENTS.NONE,
+    cost: 2,
+    damage: 25,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.POISON,
+    description: 'より強力な毒を含んだ斧、毒マーカーを付与',
+    icon: 'card_dwarf_venomaxe'
+  },
+  {
+    id: 69,
+    name: '名工の一振り',
+    element: CARD_ELEMENTS.NONE,
+    cost: 1,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.FORGE_ALL,
+    effectValue: 10,
+    description: '手札のカード全ての威力を+10する',
+    icon: 'card_dwarf_masterforge'
+  },
+  {
+    id: 70,
+    name: 'ドワーフの大斧',
+    element: CARD_ELEMENTS.NONE,
+    cost: 4,
+    damage: 100,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'ドワーフの力を活かした大斧攻撃',
+    icon: 'card_dwarf_dwarfgreataxe'
+  },
+  {
+    id: 71,
+    name: 'ルーンアックス',
+    element: CARD_ELEMENTS.NONE,
+    cost: 1,
+    damage: 15,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'ルーンを刻んだ最高級の手斧',
+    icon: 'card_dwarf_runeaxe'
+  },
+  {
+    id: 72,
+    name: 'ポイズンブリンガー',
+    element: CARD_ELEMENTS.NONE,
+    cost: 2,
+    damage: 30,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.POISON,
+    description: '究極の毒斧、毒マーカーを付与',
+    icon: 'card_dwarf_poisonbringer'
   }
 ]

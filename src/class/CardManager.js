@@ -12,6 +12,9 @@ export default class CardManager {
     this.discardPile = []
     this.cardSlots = []
     this.discardModal = null
+    
+    // カード強化システム
+    this.cardEnhancements = new Map() // cardInstance -> {powerBonus, battlePersistent}
   }
 
   // デッキをシャッフルするメソッド（Fisher-Yates shuffle）
@@ -262,16 +265,24 @@ export default class CardManager {
       this.drawCards(1)
     }
     
+    // ちびドワーフのパッシブスキル: カードプレイ時の処理
+    if (this.scene.passiveSkills && this.scene.passiveSkills.onCardPlayed) {
+      this.scene.passiveSkills.onCardPlayed()
+    }
+    
     // 全カードスロットの表示を更新（エナジー不足チェック）
     this.refreshAllCardSlots()
   }
 
   // カードエフェクトを実行する
   executeCardEffect (card) {
-    // パッシブスキルによるカード威力ボーナスを適用
+    // カード強化システムによる威力補正を適用
+    const enhancedDamage = this.getEnhancedDamage(card)
+    
+    // パッシブスキルによるカード威力ボーナスを適用（カード情報も渡す）
     const finalDamage = this.scene.passiveSkills ? 
-      this.scene.passiveSkills.applyCardPowerBonus(card.damage) : 
-      card.damage
+      this.scene.passiveSkills.applyCardPowerBonus(enhancedDamage, card) : 
+      enhancedDamage
 
     // 全体攻撃の場合
     if (card.effect === CARD_EFFECTS.AREA_ATTACK) {
@@ -306,6 +317,36 @@ export default class CardManager {
           this.scene.enemyManager.updateEnemyDebuffDisplay(targetEnemy)
         }
       }
+    }
+    // 毒マーカー付与効果の場合
+    else if (card.effect === CARD_EFFECTS.POISON) {
+      let targetEnemy = null
+      if (finalDamage > 0) {
+        // ダメージを与える
+        if (this.scene.selectedTarget && this.scene.selectedTarget.currentHP > 0) {
+          targetEnemy = this.scene.selectedTarget
+          this.scene.enemyManager.dealDamageToEnemy(targetEnemy, finalDamage)
+        } else {
+          targetEnemy = this.scene.enemyManager.dealDamageToLowestHPEnemy(finalDamage)
+        }
+      }
+      
+      // 毒マーカーを付与
+      if (targetEnemy && targetEnemy.currentHP > 0) {
+        this.scene.applyPoisonMarker(targetEnemy.id)
+      }
+    }
+    // 鍛冶効果（ランダム）の場合
+    else if (card.effect === CARD_EFFECTS.FORGE_RANDOM) {
+      const powerBonus = card.effectValue || 10
+      this.enhanceRandomCard(powerBonus, false)
+      this.showForgeEffect(card.name, 'ランダム')
+    }
+    // 鍛冶効果（全体）の場合
+    else if (card.effect === CARD_EFFECTS.FORGE_ALL) {
+      const powerBonus = card.effectValue || 10
+      this.enhanceAllCards(powerBonus, false)
+      this.showForgeEffect(card.name, '全体')
     }
     // 通常の単体攻撃またはエフェクトなしの場合
     else if (finalDamage > 0) {
@@ -361,7 +402,78 @@ export default class CardManager {
               obj.setAlpha(canPlay ? 1 : 0.5)
             }
           })
+          
+          // 強化されたカードに視覚効果を追加
+          this.updateCardEnhancementDisplay(i)
         }
+      }
+    }
+  }
+
+  // カード強化の視覚表示を更新
+  updateCardEnhancementDisplay (slotIndex) {
+    const card = this.hand[slotIndex]
+    if (!card || !this.cardSlots[slotIndex]) return
+    
+    const slot = this.cardSlots[slotIndex]
+    const enhancement = this.cardEnhancements.get(card)
+    
+    // 既存の強化エフェクトを削除
+    if (slot.enhancementIcon) {
+      slot.enhancementIcon.destroy()
+      slot.enhancementIcon = null
+    }
+    if (slot.enhancementGlow) {
+      slot.enhancementGlow.destroy()
+      slot.enhancementGlow = null
+    }
+    
+    // 強化されている場合はエフェクトを表示
+    if (enhancement && enhancement.powerBonus > 0) {
+      const cardBg = slot.cardObjects.find(obj => obj.type === 'Rectangle')
+      if (cardBg) {
+        // 強化アイコン（🔨）
+        slot.enhancementIcon = this.scene.add.text(cardBg.x + 25, cardBg.y - 45, '🔨', {
+          fontSize: 16,
+          fontFamily: 'Arial'
+        }).setOrigin(0.5, 0.5)
+        
+        // 強化値を表示
+        const bonusText = this.scene.add.text(cardBg.x + 25, cardBg.y - 30, `+${enhancement.powerBonus}`, {
+          fontSize: 10,
+          fontFamily: config.FONTS.UI,
+          fill: '#ffaa00',
+          stroke: '#000000',
+          strokeThickness: 1
+        }).setOrigin(0.5, 0.5)
+        
+        // グローエフェクト
+        slot.enhancementGlow = this.scene.add.rectangle(cardBg.x, cardBg.y, cardBg.width + 4, cardBg.height + 4, 0xffaa00, 0.3)
+        slot.enhancementGlow.setDepth(cardBg.depth - 1)
+        
+        // 強化エフェクトのアニメーション
+        this.scene.tweens.add({
+          targets: [slot.enhancementIcon, bonusText],
+          scaleX: 1.1,
+          scaleY: 1.1,
+          duration: 800,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        })
+        
+        // グローアニメーション
+        this.scene.tweens.add({
+          targets: slot.enhancementGlow,
+          alpha: 0.1,
+          duration: 1000,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        })
+        
+        // オブジェクトを管理
+        slot.cardObjects.push(slot.enhancementIcon, bonusText, slot.enhancementGlow)
       }
     }
   }
@@ -558,5 +670,132 @@ export default class CardManager {
     })
     
     this.discardModal = null
+  }
+
+  // カード強化関連メソッド
+  enhanceRandomCard (powerBonus, battlePersistent = false) {
+    if (this.hand.length === 0) {
+      console.log('No cards in hand to enhance')
+      return
+    }
+
+    // 手札からランダムに1枚選択
+    const randomIndex = Math.floor(Math.random() * this.hand.length)
+    const selectedCard = this.hand[randomIndex]
+    
+    this.enhanceCard(selectedCard, powerBonus, battlePersistent)
+    console.log(`Enhanced random card: ${selectedCard.name} (+${powerBonus} power)`)
+    
+    // UI更新
+    this.refreshAllCardSlots()
+  }
+
+  enhanceAllCards (powerBonus, battlePersistent = false) {
+    if (this.hand.length === 0) {
+      console.log('No cards in hand to enhance')
+      return
+    }
+
+    this.hand.forEach(card => {
+      this.enhanceCard(card, powerBonus, battlePersistent)
+    })
+    
+    console.log(`Enhanced all ${this.hand.length} cards (+${powerBonus} power each)`)
+    
+    // UI更新
+    this.refreshAllCardSlots()
+  }
+
+  enhanceCard (cardInstance, powerBonus, battlePersistent = false) {
+    const currentEnhancement = this.cardEnhancements.get(cardInstance) || { powerBonus: 0, battlePersistent: false }
+    
+    // 強化値を累積
+    this.cardEnhancements.set(cardInstance, {
+      powerBonus: currentEnhancement.powerBonus + powerBonus,
+      battlePersistent: currentEnhancement.battlePersistent || battlePersistent
+    })
+  }
+
+  getEnhancedDamage (cardInstance) {
+    const baseData = cards.find(c => c.id === cardInstance.id)
+    const baseDamage = baseData ? baseData.damage : cardInstance.damage
+    
+    const enhancement = this.cardEnhancements.get(cardInstance)
+    if (!enhancement) {
+      return baseDamage
+    }
+    
+    return baseDamage + enhancement.powerBonus
+  }
+
+  clearTurnBasedEnhancements () {
+    // バトル永続でない強化を削除
+    for (const [cardInstance, enhancement] of this.cardEnhancements) {
+      if (!enhancement.battlePersistent) {
+        this.cardEnhancements.delete(cardInstance)
+      }
+    }
+  }
+
+  clearAllEnhancements () {
+    this.cardEnhancements.clear()
+  }
+
+  // 鍛冶効果の視覚エフェクト
+  showForgeEffect (cardName, type) {
+    // 画面中央に鍛冶エフェクトテキストを表示
+    const effectText = this.scene.add.text(config.WIDTH / 2, config.HEIGHT / 2, `🔨 ${cardName}\n${type}カード強化！`, {
+      fontSize: 24,
+      fontFamily: config.FONTS.UI,
+      fill: '#ffaa00',
+      stroke: '#000000',
+      strokeThickness: 3,
+      align: 'center'
+    }).setOrigin(0.5, 0.5).setDepth(1000)
+    
+    // スケールアニメーション
+    this.scene.tweens.add({
+      targets: effectText,
+      scaleX: 1.2,
+      scaleY: 1.2,
+      duration: 300,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        // フェードアウト
+        this.scene.tweens.add({
+          targets: effectText,
+          alpha: 0,
+          duration: 800,
+          ease: 'Power2',
+          onComplete: () => {
+            effectText.destroy()
+          }
+        })
+      }
+    })
+    
+    // パーティクル風エフェクト
+    for (let i = 0; i < 8; i++) {
+      const spark = this.scene.add.text(
+        config.WIDTH / 2 + (Math.random() - 0.5) * 100,
+        config.HEIGHT / 2 + (Math.random() - 0.5) * 100,
+        '✨',
+        { fontSize: 16 }
+      ).setOrigin(0.5, 0.5).setDepth(999)
+      
+      this.scene.tweens.add({
+        targets: spark,
+        y: spark.y - 50,
+        alpha: 0,
+        duration: 1200,
+        delay: i * 100,
+        ease: 'Power2',
+        onComplete: () => {
+          spark.destroy()
+        }
+      })
+    }
   }
 }
