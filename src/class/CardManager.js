@@ -132,6 +132,44 @@ export default class CardManager {
     this.updateDeckAndDiscardDisplay()
   }
 
+  // 統一されたダメージ計算メソッド
+  calculateFinalDamage (card, targetEnemy = null, simulationMode = true) {
+    if (!card || card.damage <= 0) {
+      return 0
+    }
+
+    // ターゲットが指定されていない場合、最もHPの少ない敵を取得
+    if (!targetEnemy) {
+      targetEnemy = this.scene.enemyManager.findLowestHPEnemy()
+    }
+
+    // カード強化システムによる威力補正を適用
+    let enhancedDamage = this.getEnhancedDamage(card)
+    
+    // パッシブスキルによるカード威力ボーナスを適用
+    let finalDamage = this.scene.passiveSkills ? 
+      this.scene.passiveSkills.applyCardPowerBonus(enhancedDamage, card) : 
+      enhancedDamage
+
+    // シミュレーションモード（表示用）では、EnemyManager.dealDamageToEnemy内で適用される
+    // 追加効果もここで計算する
+    if (simulationMode && targetEnemy) {
+      // 対象敵の次ダメージボーナスを適用
+      if (targetEnemy.nextDamageBonus > 0) {
+        finalDamage += targetEnemy.nextDamageBonus
+      }
+
+      // ちびドワーフの毒マーカー対象への追加ダメージを適用
+      if (this.scene.passiveSkills) {
+        const poisonBonus = this.scene.passiveSkills.getPoisonBonusDamage(targetEnemy.id)
+        const poisonAttackBonus = this.scene.passiveSkills.getPoisonAttackBonus(targetEnemy.id)
+        finalDamage += poisonBonus + poisonAttackBonus
+      }
+    }
+
+    return finalDamage
+  }
+
   // カードスロットにカードを表示するメソッド
   displayCardInSlot (card, slotIndex) {
     const slot = this.cardSlots[slotIndex]
@@ -166,11 +204,39 @@ export default class CardManager {
       // ダメージ値表示（攻撃系カードの場合）
       let damageDisplay
       if (card.damage > 0) {
-        damageDisplay = this.scene.add.text(slot.x, slot.y + 20, `DMG: ${card.damage}`, {
-          fontSize: 8,
-          fontFamily: config.FONTS.UI,
-          fill: config.COLORS.white.toColorString
-        }).setOrigin(0.5, 0.5)
+        // 実際のダメージを計算（シミュレーションモード）
+        const targetEnemy = this.scene.selectedTarget || this.scene.enemyManager.findLowestHPEnemy()
+        const actualDamage = this.calculateFinalDamage(card, targetEnemy, true)
+        const baseDamage = card.damage
+        
+        // 全体攻撃カードの場合は特別表示
+        if (card.effect === CARD_EFFECTS.AREA_ATTACK) {
+          let damageText
+          if (actualDamage !== baseDamage) {
+            damageText = `全体: ${actualDamage}(${baseDamage})`
+          } else {
+            damageText = `全体: ${baseDamage}`
+          }
+          damageDisplay = this.scene.add.text(slot.x, slot.y + 20, damageText, {
+            fontSize: 9,
+            fontFamily: config.FONTS.UI,
+            fill: config.COLORS.white.toColorString
+          }).setOrigin(0.5, 0.5)
+        } else {
+          // 実際のダメージが基本ダメージと異なる場合は「実際の値（元の値）」形式で表示
+          let damageText
+          if (actualDamage !== baseDamage) {
+            damageText = `DMG: ${actualDamage}(${baseDamage})`
+          } else {
+            damageText = `DMG: ${baseDamage}`
+          }
+          
+          damageDisplay = this.scene.add.text(slot.x, slot.y + 20, damageText, {
+            fontSize: 9,
+            fontFamily: config.FONTS.UI,
+            fill: config.COLORS.white.toColorString
+          }).setOrigin(0.5, 0.5)
+        }
       }
       
       // 属性表示（色で表現）
@@ -276,13 +342,8 @@ export default class CardManager {
 
   // カードエフェクトを実行する
   executeCardEffect (card) {
-    // カード強化システムによる威力補正を適用
-    const enhancedDamage = this.getEnhancedDamage(card)
-    
-    // パッシブスキルによるカード威力ボーナスを適用（カード情報も渡す）
-    const finalDamage = this.scene.passiveSkills ? 
-      this.scene.passiveSkills.applyCardPowerBonus(enhancedDamage, card) : 
-      enhancedDamage
+    // 統一されたダメージ計算を使用（実行モード）
+    const finalDamage = this.calculateFinalDamage(card, null, false)
 
     // 全体攻撃の場合
     if (card.effect === CARD_EFFECTS.AREA_ATTACK) {
@@ -394,18 +455,8 @@ export default class CardManager {
   refreshAllCardSlots () {
     for (let i = 0; i < this.hand.length; i++) {
       if (this.hand[i]) {
-        // エナジー不足チェックして表示を更新
-        if (this.cardSlots[i].cardObjects) {
-          const canPlay = this.canPlayCard(this.hand[i])
-          this.cardSlots[i].cardObjects.forEach(obj => {
-            if (obj) {
-              obj.setAlpha(canPlay ? 1 : 0.5)
-            }
-          })
-          
-          // 強化されたカードに視覚効果を追加
-          this.updateCardEnhancementDisplay(i)
-        }
+        // カードを再表示してダメージ値を更新
+        this.displayCardInSlot(this.hand[i], i)
       }
     }
   }

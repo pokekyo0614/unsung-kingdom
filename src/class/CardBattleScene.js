@@ -576,6 +576,11 @@ export default class CardBattleScene extends Phaser.Scene {
       // 選択インジケーターを作成
       this.createTargetIndicators(enemy)
       
+      // カード表示を更新（ダメージ値が変わるため）
+      if (this.cardManager) {
+        this.cardManager.refreshAllCardSlots()
+      }
+      
       console.log(`Selected target: ${enemy.data.name}`)
     }
   }
@@ -650,6 +655,11 @@ export default class CardBattleScene extends Phaser.Scene {
         }
       })
       this.targetIndicators = []
+    }
+    
+    // カード表示を更新（ダメージ値が変わるため）
+    if (this.cardManager) {
+      this.cardManager.refreshAllCardSlots()
     }
   }
 
