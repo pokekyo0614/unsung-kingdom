@@ -476,8 +476,8 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // ターン表示を更新
   updateTurnDisplay () {
-    if (!this.turnDisplayText) {
-      // ターン表示テキストを作成
+    if (!this.turnDisplayText || !this.turnDisplayText.scene) {
+      // ターン表示テキストを作成（既存のものが破棄されている場合も再作成）
       this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, '', {
         fontSize: 20,
         fontFamily: config.FONTS.UI,
@@ -487,8 +487,22 @@ export default class CardBattleScene extends Phaser.Scene {
       }).setOrigin(0.5, 0.5)
     }
     
-    const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
-    this.turnDisplayText.setText(turnText)
+    try {
+      const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
+      this.turnDisplayText.setText(turnText)
+    } catch (error) {
+      console.error('Error updating turn display:', error)
+      // エラーが発生した場合は新しいテキストオブジェクトを作成
+      this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, '', {
+        fontSize: 20,
+        fontFamily: config.FONTS.UI,
+        fill: '#FFFFFF',
+        stroke: '#151515',
+        strokeThickness: 2
+      }).setOrigin(0.5, 0.5)
+      const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
+      this.turnDisplayText.setText(turnText)
+    }
   }
 
   // ターンシステムを初期化
