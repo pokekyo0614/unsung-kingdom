@@ -473,10 +473,16 @@ export default class CardManager {
   // カード強化の視覚表示を更新
   updateCardEnhancementDisplay (slotIndex) {
     const card = this.hand[slotIndex]
-    if (!card || !this.cardSlots[slotIndex]) return
+    console.log(`Debug: updateCardEnhancementDisplay for slot ${slotIndex}, card:`, card)
+    
+    if (!card || !this.cardSlots[slotIndex]) {
+      console.log('Debug: Early return - no card or no slot')
+      return
+    }
     
     const slot = this.cardSlots[slotIndex]
     const enhancement = this.cardEnhancements.get(card)
+    console.log('Debug: Enhancement in updateCardEnhancementDisplay:', enhancement)
     
     // 既存の強化エフェクトを削除
     if (slot.enhancementIcon) {
@@ -490,22 +496,33 @@ export default class CardManager {
     
     // 強化されている場合はエフェクトを表示
     if (enhancement && enhancement.powerBonus > 0) {
+      console.log('Debug: Creating enhancement display')
       const cardBg = slot.cardObjects.find(obj => obj.type === 'Rectangle')
+      console.log('Debug: Found cardBg:', cardBg)
+      
       if (cardBg) {
-        // 強化アイコン（🔨）
+        // 強化アイコン（🔨）- 深度を高く設定
         slot.enhancementIcon = this.scene.add.text(cardBg.x + 25, cardBg.y - 45, '🔨', {
           fontSize: 16,
           fontFamily: 'Arial'
-        }).setOrigin(0.5, 0.5)
+        }).setOrigin(0.5, 0.5).setDepth(2000)
         
-        // 強化値を表示
+        console.log('Debug: Created enhancementIcon:', slot.enhancementIcon)
+        console.log('Debug: cardBg position:', cardBg.x, cardBg.y)
+        console.log('Debug: cardBg size:', cardBg.width, cardBg.height)  
+        console.log('Debug: enhancementIcon position:', slot.enhancementIcon.x, slot.enhancementIcon.y)
+        console.log('Debug: enhancementIcon visible:', slot.enhancementIcon.visible)
+        console.log('Debug: enhancementIcon alpha:', slot.enhancementIcon.alpha)
+        console.log('Debug: enhancementIcon depth:', slot.enhancementIcon.depth)
+        
+        // 強化値を表示 - 深度を高く設定
         const bonusText = this.scene.add.text(cardBg.x + 25, cardBg.y - 30, `+${enhancement.powerBonus}`, {
           fontSize: 10,
           fontFamily: config.FONTS.UI,
           fill: '#ffaa00',
           stroke: '#000000',
           strokeThickness: 1
-        }).setOrigin(0.5, 0.5)
+        }).setOrigin(0.5, 0.5).setDepth(2000)
         
         // グローエフェクト
         slot.enhancementGlow = this.scene.add.rectangle(cardBg.x, cardBg.y, cardBg.width + 4, cardBg.height + 4, 0xffaa00, 0.3)
@@ -534,7 +551,12 @@ export default class CardManager {
         
         // オブジェクトを管理
         slot.cardObjects.push(slot.enhancementIcon, bonusText, slot.enhancementGlow)
+        console.log('Debug: Enhancement display created successfully')
+      } else {
+        console.log('Debug: No cardBg found')
       }
+    } else {
+      console.log('Debug: No enhancement to display')
     }
   }
 
@@ -734,20 +756,44 @@ export default class CardManager {
 
   // カード強化関連メソッド
   enhanceRandomCard (powerBonus, battlePersistent = false) {
-    if (this.hand.length === 0) {
-      console.log('No cards in hand to enhance')
+    // null値を除いた有効なカードのみをフィルタリング
+    const validCards = this.hand.filter(card => card !== null)
+    
+    if (validCards.length === 0) {
+      console.log('No valid cards in hand to enhance')
       return
     }
 
-    // 手札からランダムに1枚選択
-    const randomIndex = Math.floor(Math.random() * this.hand.length)
-    const selectedCard = this.hand[randomIndex]
+    // 有効なカードからランダムに1枚選択
+    const randomIndex = Math.floor(Math.random() * validCards.length)
+    const selectedCard = validCards[randomIndex]
+    
+    // 安全性のための追加チェック
+    if (!selectedCard) {
+      console.log('Selected card is null, skipping enhancement')
+      return
+    }
+    
+    // 選択されたカードの実際の手札インデックスを特定
+    const actualHandIndex = this.hand.indexOf(selectedCard)
+    console.log(`Debug: Selected card "${selectedCard.name}" at hand index ${actualHandIndex}`)
     
     this.enhanceCard(selectedCard, powerBonus, battlePersistent)
     console.log(`Enhanced random card: ${selectedCard.name} (+${powerBonus} power)`)
     
-    // UI更新
-    this.refreshAllCardSlots()
+    // 強化情報を確認
+    const enhancement = this.cardEnhancements.get(selectedCard)
+    console.log('Debug: Enhancement data:', enhancement)
+    
+    // 強化されたカードのスロットを更新
+    if (actualHandIndex !== -1) {
+      console.log(`Debug: Updating slot ${actualHandIndex}`)
+      // カード表示を更新してダメージ値を反映
+      this.displayCardInSlot(selectedCard, actualHandIndex)
+      // 強化マークを確実に再表示
+      this.updateCardEnhancementDisplay(actualHandIndex)
+      console.log('Debug: Enhancement display updated')
+    }
   }
 
   enhanceAllCards (powerBonus, battlePersistent = false) {
