@@ -229,6 +229,9 @@ export default class CardBattleScene extends Phaser.Scene {
     // ターンシステムを初期化
     this.initializeTurnSystem()
     
+    // ターン表示更新フラグを初期化
+    this.isUpdatingTurnDisplay = false
+    
     // 選択された攻撃対象を初期化
     this.selectedTarget = null
     this.targetIndicators = [] // 選択インジケーターの表示要素を管理
@@ -515,34 +518,51 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // ターン表示を更新
   updateTurnDisplay () {
-    // 既存のテキストオブジェクトを安全に破棄
-    if (this.turnDisplayText) {
-      try {
-        if (this.turnDisplayText.destroy) {
-          this.turnDisplayText.destroy()
-        }
-      } catch (error) {
-        console.warn('Error destroying turn display text:', error)
-      }
-      this.turnDisplayText = null
+    // 重複実行を防ぐためのフラグチェック
+    if (this.isUpdatingTurnDisplay) {
+      return
     }
+    this.isUpdatingTurnDisplay = true
     
-    // 新しいテキストオブジェクトを作成
     try {
-      const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
-      this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, turnText, {
-        fontSize: 20,
-        fontFamily: config.FONTS.UI,
-        fill: '#FFFFFF',
-        stroke: '#151515',
-        strokeThickness: 2
-      }).setOrigin(0.5, 0.5)
+      // 既存のテキストオブジェクトを安全に非表示化（destroy()は使わない）
+      if (this.turnDisplayText) {
+        try {
+          // destroy()を呼ばずに、単純に非表示にして参照を切る
+          this.turnDisplayText.visible = false
+          this.turnDisplayText = null
+        } catch (error) {
+          // エラーが発生してもログのみ、処理は継続
+          console.warn('Error hiding turn display text:', error)
+          this.turnDisplayText = null
+        }
+      }
       
-      console.log('Turn display updated:', turnText)
+      // 新しいテキストオブジェクトを作成
+      const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
+      
+      // シーンが有効かチェック
+      if (this.scene && this.add && !this.scene.sys.isDestroyed()) {
+        this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, turnText, {
+          fontSize: 20,
+          fontFamily: config.FONTS.UI,
+          fill: '#FFFFFF',
+          stroke: '#151515',
+          strokeThickness: 2
+        }).setOrigin(0.5, 0.5)
+        
+        console.log('Turn display updated:', turnText)
+      } else {
+        console.warn('Scene is not available for turn display update')
+        this.turnDisplayText = null
+      }
+      
     } catch (error) {
-      console.error('Error creating turn display:', error)
-      // フェイルセーフ：エラーが発生した場合はnullのままにしておく
+      console.error('Error in updateTurnDisplay:', error)
       this.turnDisplayText = null
+    } finally {
+      // フラグを必ずリセット
+      this.isUpdatingTurnDisplay = false
     }
   }
 
