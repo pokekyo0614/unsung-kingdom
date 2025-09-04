@@ -43,6 +43,8 @@ import items from '../data/items'
 import MenuInventory from './MenuInventory'
 // MenuShop: ショップ表示クラス
 import MenuShop from './MenuShop'
+// MenuMonsterLevelUp: モンスターレベルアップ表示クラス
+import MenuMonsterLevelUp from './MenuMonsterLevelUp'
 // MonsterFormation: モンスター編成表示クラス
 import MonsterFormation from './MonsterFormation'
 // DeckFormation: デッキ編成表示クラス
@@ -233,6 +235,15 @@ export default class UIScene extends Phaser.Scene {
     }
     this.showShopOverlay()
   }
+
+  openMonsterLevelUp () {
+    // Lキーでのモンスターレベルアップ直接アクセス用
+    if (this.currentLevelUpOverlay) {
+      this.closeLevelUp()
+      return
+    }
+    this.showLevelUpOverlay()
+  }
   
   openMonsterFormation () {
     // Vキーでのモンスター編成直接アクセス用
@@ -385,6 +396,75 @@ export default class UIScene extends Phaser.Scene {
     if (this.shopEscKey) {
       this.shopEscKey.destroy()
       this.shopEscKey = null
+    }
+  }
+
+  showLevelUpOverlay () {
+    // モンスターレベルアップ表示
+    this.gameScene.blur(true)
+    this.gameScene.player.stopWalk()
+    this.scene.pause('Game')
+    
+    this.currentLevelUpOverlay = this.add.container(0, 0)
+    const bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x886644, 0.2).setOrigin(0, 0).setInteractive()
+    bg.blendMode = 1
+    const window = this.add.polygon(0, 0, [[0, 0], [(50).byRight, 0], [(150).byRight, (0).byBottom], [0, (0).byBottom]], config.COLORS.dark, 0.7).setOrigin(0, 0)
+    
+    // MenuMonsterLevelUpを直接インスタンス化
+    this.levelUpContent = new MenuMonsterLevelUp(this)
+    
+    // 閉じるボタン
+    this.levelUpCloseButton = this.add.container((70).byRight, (35).byBottom).setSize(120, 50)
+    this.levelUpCloseButton.add(this.add.rectangle(0, 0, 120, 50, config.COLORS.black).setAlpha(0))
+    this.levelUpCloseButton.add(this.add.text(15, -8, 'CLOSE', { align: 'center', fontSize: 20, fontStyle: 'bold', fontFamily: config.FONTS.UI }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5))
+    const sub = this.add.text(15, 11, 'CLOSE', { align: 'center', fontSize: 9, fontStyle: 'bold', fontFamily: config.FONTS.TEXT }).setPadding(0, 2, 0, 0).setOrigin(0.5, 0.5)
+    this.levelUpCloseButton.add(sub)
+    this.levelUpCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / 1))
+    this.levelUpCloseButton.add(this.add.rectangle(-35, -1, 25, 3, config.COLORS.theme).setRotation(Math.PI / -2))
+    
+    this.levelUpCloseButton.setInteractive().on('pointerdown', this.closeLevelUp.bind(this))
+    
+    this.currentLevelUpOverlay.add([bg, window, this.levelUpContent, this.levelUpCloseButton])
+    
+    // Lキーで閉じる処理
+    this.levelUpCloseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.L)
+    this.levelUpCloseKey.on('down', this.closeLevelUp.bind(this))
+    
+    // ESCキーでも閉じられるように
+    this.levelUpEscKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+    this.levelUpEscKey.on('down', this.closeLevelUp.bind(this))
+    
+    // アニメーション
+    fadeIn(this, bg)
+    slideIn(this, [this.levelUpCloseButton], { x: 100 })
+    slideIn(this, [window, this.levelUpContent], { x: -100 })
+  }
+
+  closeLevelUp () {
+    if (this.currentLevelUpOverlay) {
+      this.gameScene.blur(false)
+      this.scene.resume('Game')
+      
+      // アニメーション付きで閉じる
+      fadeOut(this, this.currentLevelUpOverlay.list[0])
+      slideOut(this, [this.levelUpCloseButton], { x: 100 })
+      slideOut(this, [this.currentLevelUpOverlay.list[1], this.levelUpContent], { x: -100 }).then(() => {
+        if (this.currentLevelUpOverlay) {
+          this.currentLevelUpOverlay.destroy()
+          this.currentLevelUpOverlay = null
+        }
+        if (this.levelUpContent) {
+          this.levelUpContent = null
+        }
+      })
+    }
+    if (this.levelUpCloseKey) {
+      this.levelUpCloseKey.destroy()
+      this.levelUpCloseKey = null
+    }
+    if (this.levelUpEscKey) {
+      this.levelUpEscKey.destroy()
+      this.levelUpEscKey = null
     }
   }
 

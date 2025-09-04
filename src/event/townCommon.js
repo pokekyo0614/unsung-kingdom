@@ -276,3 +276,12 @@ export const max = async (scene, chara) => {
     ])
   }
 }
+
+// モンスタートレーナー
+export const trainer = async (scene, chara) => {
+  await scene.talk([
+    { chara, text: t('townCommon.trainer.greeting1') },
+    { chara, text: t('townCommon.trainer.greeting2') }
+  ])
+  scene.ui.openMonsterLevelUp()
+}

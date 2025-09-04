@@ -127,6 +127,7 @@ export default {
     annabelle: '宿屋のアナベル',
     matilda: '内気なマチルダ',
     merchant: '商人',
+    trainer: 'モンスタートレーナー',
     hunter: '狩猟家マシュー',
     zi: 'ズィ',
     mary: 'メアリー',
@@ -278,7 +279,20 @@ export default {
       load: 'ロード',
       settings: '設定',
       battleResult: '戦闘結果',
-      shop: 'ショップ'
+      shop: 'ショップ',
+      monsterLevelUp: 'モンスター強化'
+    },
+    monsterLevelUp: {
+      title: 'モンスター強化',
+      levelUp: 'レベルアップ',
+      currentLevel: '現在のレベル',
+      nextLevel: '次のレベル',
+      maxLevel: '最大レベル',
+      noUpgradeableMonsters: 'レベルアップできるモンスターがいません',
+      confirmLevelUp: 'レベルアップしますか？',
+      levelUpComplete: 'レベルアップしました！',
+      statsComparison: 'ステータス比較',
+      cardPackChanges: 'カードパック変更'
     },
     setting: {
       autoDetection: '自動判定',

@@ -227,7 +227,11 @@ export const townCommon = {
     [ // townCommon.max.3.x
       'よお、元気かい？' // max
     ]
-  ]
+  ],
+  trainer: {
+    greeting1: 'モンスターを強くしたいのかい？',
+    greeting2: '私がレベルアップのお手伝いをしよう！'
+  }
 }
 export const townChapter0 = {
   ann: [
@@ -633,5 +637,11 @@ export const townChapter5 = {
     'だが、俺達の平和王エドガーは、また見事に平和を守り抜いてくれた。', // max
     'この国の民はまた王にベタボレさ。', // max
     'もちろん俺も含めてな。' // max
+  ],
+  trainer: [
+    [
+      'モンスターを強くしたいのかい？',
+      '私がレベルアップのお手伝いをしよう！'
+    ]
   ]
 }

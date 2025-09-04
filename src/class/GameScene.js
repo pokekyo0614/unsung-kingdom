@@ -119,6 +119,7 @@ export default class GameScene extends Phaser.Scene {
       Z: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
       X: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.X),
       B: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B),
+      L: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.L),
       V: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V),
       K: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K)
     }
@@ -164,6 +165,13 @@ export default class GameScene extends Phaser.Scene {
       // キーリピート防止
       this.wasdKeys.B.isDown = false
       this.openShop()
+    }
+
+    // Lキーでモンスターレベルアップ画面を開く（移動中でない場合のみ）
+    if (this.wasdKeys.L.isDown && !this.ui.eventMode && this.player.body.velocity.x === 0 && this.player.body.velocity.y === 0) {
+      // キーリピート防止
+      this.wasdKeys.L.isDown = false
+      this.openMonsterLevelUp()
     }
 
     // Vキーでモンスター編成画面を開く（移動中でない場合のみ）
@@ -308,6 +316,11 @@ export default class GameScene extends Phaser.Scene {
   openShop () {
     this.player.stopWalk()
     this.ui.openShop()
+  }
+
+  openMonsterLevelUp () {
+    this.player.stopWalk()
+    this.ui.openMonsterLevelUp()
   }
   
   openMonsterFormation () {

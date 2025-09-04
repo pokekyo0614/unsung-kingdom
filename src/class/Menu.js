@@ -5,6 +5,7 @@ import MenuInventory from './MenuInventory'
 import MenuSave from './MenuSave'
 import MenuSetting from './MenuSetting'
 import MenuShop from './MenuShop'
+import MenuMonsterLevelUp from './MenuMonsterLevelUp'
 import { slideIn, slideOut, fadeIn, fadeOut } from '../util/animations'
 import UICloseButton from './UICloseButton'
 const contents = [
@@ -13,7 +14,8 @@ const contents = [
   { Class: MenuInventory, name: 'INVENTORY', min: t('ui.sub.inventory'), size: 52, frame: 4 },
   { Class: MenuSave, name: 'SAVE', min: t('ui.sub.save'), size: 52, frame: 2 },
   { Class: MenuSetting, name: 'SETTINGS', min: t('ui.sub.settings'), size: 42, frame: 3 },
-  { Class: MenuShop, name: 'SHOP', min: t('ui.sub.shop'), size: 52, frame: 0 }
+  { Class: MenuShop, name: 'SHOP', min: t('ui.sub.shop'), size: 52, frame: 0 },
+  { Class: MenuMonsterLevelUp, name: 'MONSTER LEVEL UP', min: t('ui.sub.monsterLevelUp'), size: 52, frame: 1 }
 ]
 export default class Menu extends Phaser.GameObjects.Container {
   constructor (scene, callback) {

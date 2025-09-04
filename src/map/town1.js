@@ -4,6 +4,7 @@ import townChapter2 from '../event/townChapter2'
 import townChapter3 from '../event/townChapter3'
 import townChapter4 from '../event/townChapter4'
 import townChapter5 from '../event/townChapter5'
+import { trainer } from '../event/townCommon'
 import storage from '../data/storage'
 const events = [
   townChapter0,
@@ -28,6 +29,7 @@ export default {
     const soldier1 = scene.map.getObjectById(18).setDisplayName(t('chara.soldier')).setVisible(false)
     const soldier2 = scene.map.getObjectById(19).setDisplayName(t('chara.soldier')).setVisible(false)
     const merchant = scene.map.getObjectById(41).setDisplayName(t('chara.merchant'))
+    const monsterTrainer = scene.map.getObjectById(42).setDisplayName(t('chara.trainer'))
     const area1 = scene.map.getObjectById(12)
     
     // ショップNPCのイベント設定
@@ -38,8 +40,11 @@ export default {
       ])
       scene.ui.openShop()
     })
+
+    // トレーナーNPCのイベント設定
+    monsterTrainer.setTapEvent(() => trainer(scene, monsterTrainer))
     
-    events[scene.storage.state.chapter](scene, { amber, elliott, max, annabelle, matilda, area1, soldier1, soldier2, merchant })
+    events[scene.storage.state.chapter](scene, { amber, elliott, max, annabelle, matilda, area1, soldier1, soldier2, merchant, monsterTrainer })
     if (scene.storage.state.chapter === 4) scene.map.rain()
     this.greetings = [
       { chara: amber, message: t('townGreeting.amber'), met: false },

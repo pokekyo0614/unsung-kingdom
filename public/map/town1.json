@@ -320,6 +320,18 @@
                  "width":0,
                  "x":400,
                  "y":500
+                }, 
+                {
+                 "height":0,
+                 "id":42,
+                 "name":"elliott",
+                 "point":true,
+                 "rotation":0,
+                 "type":"chara",
+                 "visible":true,
+                 "width":0,
+                 "x":500,
+                 "y":400
                 }],
          "opacity":1,
          "type":"objectgroup",
