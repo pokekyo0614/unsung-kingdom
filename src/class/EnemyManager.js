@@ -120,7 +120,7 @@ export default class EnemyManager {
       let totalDamage = damage
       if (enemy.nextDamageBonus > 0) {
         totalDamage += enemy.nextDamageBonus
-        console.log(`Applied ${enemy.nextDamageBonus} bonus damage to ${enemy.data.name}. Total: ${totalDamage}`)
+
         enemy.nextDamageBonus = 0 // ボーナスを消費
       }
       
@@ -132,7 +132,7 @@ export default class EnemyManager {
         
         if (totalPoisonBonus > 0) {
           totalDamage += totalPoisonBonus
-          console.log(`Applied chibi dwarf poison bonus ${totalPoisonBonus} damage to ${enemy.data.name}. Total: ${totalDamage}`)
+
         }
       }
       
@@ -143,14 +143,14 @@ export default class EnemyManager {
         const blockDamage = Math.min(enemy.currentBlock, remainingDamage)
         enemy.currentBlock -= blockDamage
         remainingDamage -= blockDamage
-        console.log(`Enemy ${enemy.data.name} block absorbed ${blockDamage} damage, remaining block: ${enemy.currentBlock}`)
+
       }
       
       // 残りダメージをHPから減らす
       if (remainingDamage > 0) {
         enemy.currentHP -= remainingDamage
         if (enemy.currentHP < 0) enemy.currentHP = 0
-        console.log(`Enemy ${enemy.data.name} took ${remainingDamage} HP damage`)
+
       }
       
       this.updateEnemyHP(enemy)
@@ -189,7 +189,7 @@ export default class EnemyManager {
       return
     }
     
-    console.log(`Area attack: ${damage} damage to ${aliveEnemies.length} enemies`)
+
     
     // 画面震動エフェクト
     this.scene.cameras.main.shake(300, 0.01)
@@ -336,7 +336,7 @@ export default class EnemyManager {
             enemyName: defeatedEnemy.data.name
           })
           
-          console.log(`${defeatedEnemy.data.name}からアイテム${dropItem.itemId}をドロップしました`)
+
         }
       }
     }
@@ -345,10 +345,10 @@ export default class EnemyManager {
   // 生きている敵モンスターが攻撃を行う
   performEnemyAttacks (callback) {
     const aliveEnemies = this.enemies.filter(enemy => enemy.currentHP > 0)
-    console.log('Alive enemies:', aliveEnemies.length)
+
     
     if (aliveEnemies.length === 0) {
-      console.log('No alive enemies, ending turn')
+
       callback()
       return
     }
@@ -363,7 +363,7 @@ export default class EnemyManager {
       
       const enemy = aliveEnemies[attackIndex]
       const damage = enemy.data.atk || 1
-      console.log(`Enemy ${enemy.data.name} attacking for ${damage} damage`)
+
       
       // プレイヤーにダメージを与える
       this.scene.takeDamage(damage)
@@ -384,7 +384,7 @@ export default class EnemyManager {
   checkAllEnemiesDefeated () {
     const aliveEnemies = this.enemies.filter(enemy => enemy.currentHP > 0)
     if (aliveEnemies.length === 0) {
-      console.log('All enemies defeated! Advancing to next floor...')
+
       // CardBattleSceneに次の階層への進行を通知
       this.scene.advanceToNextFloor()
     }

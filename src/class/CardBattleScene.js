@@ -33,12 +33,14 @@ export default class CardBattleScene extends Phaser.Scene {
     this.playerDeck = this.cardManager.createMixedDeck(battleData.party || [], battleData.playerDeck || [])
 
     // 受信したデータをコンソールに表示（デバッグ用）
-    console.log('CardBattleScene received data:', {
-      selectedDungeon: this.selectedDungeon,
-      party: this.party,
-      playerDeck: this.playerDeck,
-      availableMonsters: this.availableMonsters
-    })
+    if (window.debugMode) {
+      console.log('CardBattleScene received data:', {
+        selectedDungeon: this.selectedDungeon,
+        party: this.party,
+        playerDeck: this.playerDeck,
+        availableMonsters: this.availableMonsters
+      })
+    }
 
     // Background
     this.bg = this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0xf0f0f0, 1).setOrigin(0, 0)
@@ -306,7 +308,9 @@ export default class CardBattleScene extends Phaser.Scene {
     const damageReduction = this.passiveSkills.getDamageReduction()
     const reducedDamage = Math.floor(damage * damageReduction)
     
-    console.log(`Taking ${damage} damage, reduced to ${reducedDamage} (reduction: ${damageReduction}), current block: ${this.playerBlock}`)
+    if (window.debugMode) {
+      console.log(`Taking ${damage} damage, reduced to ${reducedDamage} (reduction: ${damageReduction}), current block: ${this.playerBlock}`)
+    }
     
     let remainingDamage = reducedDamage
     
@@ -315,7 +319,9 @@ export default class CardBattleScene extends Phaser.Scene {
       const blockDamage = Math.min(this.playerBlock, remainingDamage)
       this.playerBlock -= blockDamage
       remainingDamage -= blockDamage
-      console.log(`Block absorbed ${blockDamage} damage, remaining block: ${this.playerBlock}`)
+      if (window.debugMode) {
+        console.log(`Block absorbed ${blockDamage} damage, remaining block: ${this.playerBlock}`)
+      }
     }
     
     // ブロック表示を更新
@@ -323,7 +329,9 @@ export default class CardBattleScene extends Phaser.Scene {
     
     // 残りダメージがあればHPから減らす
     if (remainingDamage > 0) {
-      console.log(`Remaining ${remainingDamage} damage to HP`)
+      if (window.debugMode) {
+        console.log(`Remaining ${remainingDamage} damage to HP`)
+      }
       
       // まず主人公パーティのHPから減らす
       if (storage.state.battlers && remainingDamage > 0) {
@@ -458,7 +466,9 @@ export default class CardBattleScene extends Phaser.Scene {
   endPlayerTurn () {
     if (this.currentTurn !== 'player') return
     
-    console.log('Player turn ended')
+    if (window.debugMode) {
+      console.log('Player turn ended')
+    }
     this.currentTurn = 'enemy'
     this.updateTurnDisplay()
     
@@ -468,10 +478,14 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // 敵のターンを開始
   startEnemyTurn () {
-    console.log('Enemy turn started')
+    if (window.debugMode) {
+      console.log('Enemy turn started')
+    }
     // 生きている敵モンスターが順番に攻撃
     this.enemyManager.performEnemyAttacks(() => {
-      console.log('All enemy attacks completed')
+      if (window.debugMode) {
+        console.log('All enemy attacks completed')
+      }
       // 全ての敵の攻撃が完了したらプレイヤーターンに戻る
       this.endEnemyTurn()
     })
@@ -551,7 +565,9 @@ export default class CardBattleScene extends Phaser.Scene {
           strokeThickness: 2
         }).setOrigin(0.5, 0.5)
         
-        console.log('Turn display updated:', turnText)
+        if (window.debugMode) {
+          console.log('Turn display updated:', turnText)
+        }
       } else {
         console.warn('Scene is not available for turn display update')
         this.turnDisplayText = null
@@ -640,7 +656,9 @@ export default class CardBattleScene extends Phaser.Scene {
       // 既に同じ敵が選択されている場合は選択をクリア（ニュートラル状態に戻す）
       if (this.selectedTarget === enemy) {
         this.clearTargetSelection()
-        console.log('Target selection cleared')
+        if (window.debugMode) {
+          console.log('Target selection cleared')
+        }
         return
       }
       
@@ -659,7 +677,9 @@ export default class CardBattleScene extends Phaser.Scene {
         this.cardManager.refreshAllCardSlots()
       }
       
-      console.log(`Selected target: ${enemy.data.name}`)
+      if (window.debugMode) {
+        console.log(`Selected target: ${enemy.data.name}`)
+      }
     }
   }
   
@@ -747,7 +767,9 @@ export default class CardBattleScene extends Phaser.Scene {
   addPlayerBlock (amount) {
     this.playerBlock += amount
     this.updateBlockDisplay()
-    console.log(`Added ${amount} block to player, total: ${this.playerBlock}`)
+    if (window.debugMode) {
+      console.log(`Added ${amount} block to player, total: ${this.playerBlock}`)
+    }
   }
   
   // ブロック表示を更新
@@ -775,7 +797,9 @@ export default class CardBattleScene extends Phaser.Scene {
   // ターン終了時にプレイヤーのブロックをクリア
   clearPlayerBlockAtTurnEnd () {
     if (this.playerBlock > 0) {
-      console.log(`Clearing ${this.playerBlock} block at turn end`)
+      if (window.debugMode) {
+        console.log(`Clearing ${this.playerBlock} block at turn end`)
+      }
       this.playerBlock = 0
       this.updateBlockDisplay()
     }
@@ -789,7 +813,9 @@ export default class CardBattleScene extends Phaser.Scene {
   // 毒マーカー関連メソッド
   applyPoisonMarker (enemyId) {
     this.poisonMarkers.set(enemyId, true)
-    console.log(`Applied poison marker to enemy ${enemyId}`)
+    if (window.debugMode) {
+      console.log(`Applied poison marker to enemy ${enemyId}`)
+    }
     
     // 敵に毒アイコンを表示（UI更新）
     this.updatePoisonDisplay(enemyId)
@@ -797,7 +823,9 @@ export default class CardBattleScene extends Phaser.Scene {
 
   removePoisonMarker (enemyId) {
     this.poisonMarkers.delete(enemyId)
-    console.log(`Removed poison marker from enemy ${enemyId}`)
+    if (window.debugMode) {
+      console.log(`Removed poison marker from enemy ${enemyId}`)
+    }
     this.updatePoisonDisplay(enemyId)
   }
 
@@ -835,7 +863,9 @@ export default class CardBattleScene extends Phaser.Scene {
       })
     }
     
-    console.log(`Poison display updated for enemy ${enemyId}: ${this.hasPoisonMarker(enemyId)}`)
+    if (window.debugMode) {
+      console.log(`Poison display updated for enemy ${enemyId}: ${this.hasPoisonMarker(enemyId)}`)
+    }
   }
 
   applyPoisonDamage () {

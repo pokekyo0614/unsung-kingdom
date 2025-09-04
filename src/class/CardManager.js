@@ -475,16 +475,13 @@ export default class CardManager {
   // カード強化の視覚表示を更新
   updateCardEnhancementDisplay (slotIndex) {
     const card = this.hand[slotIndex]
-    console.log(`Debug: updateCardEnhancementDisplay for slot ${slotIndex}, card:`, card)
     
     if (!card || !this.cardSlots[slotIndex]) {
-      console.log('Debug: Early return - no card or no slot')
       return
     }
     
     const slot = this.cardSlots[slotIndex]
     const enhancement = this.cardEnhancements.get(card)
-    console.log('Debug: Enhancement in updateCardEnhancementDisplay:', enhancement)
     
     // 既存の強化エフェクトを削除
     if (slot.enhancementIcon) {
@@ -498,9 +495,7 @@ export default class CardManager {
     
     // 強化されている場合はエフェクトを表示
     if (enhancement && enhancement.powerBonus > 0) {
-      console.log('Debug: Creating enhancement display')
       const cardBg = slot.cardObjects.find(obj => obj.type === 'Rectangle')
-      console.log('Debug: Found cardBg:', cardBg)
       
       if (cardBg) {
         // 強化アイコン（🔨）- 深度を高く設定
@@ -508,14 +503,6 @@ export default class CardManager {
           fontSize: 16,
           fontFamily: 'Arial'
         }).setOrigin(0.5, 0.5).setDepth(2000)
-        
-        console.log('Debug: Created enhancementIcon:', slot.enhancementIcon)
-        console.log('Debug: cardBg position:', cardBg.x, cardBg.y)
-        console.log('Debug: cardBg size:', cardBg.width, cardBg.height)  
-        console.log('Debug: enhancementIcon position:', slot.enhancementIcon.x, slot.enhancementIcon.y)
-        console.log('Debug: enhancementIcon visible:', slot.enhancementIcon.visible)
-        console.log('Debug: enhancementIcon alpha:', slot.enhancementIcon.alpha)
-        console.log('Debug: enhancementIcon depth:', slot.enhancementIcon.depth)
         
         // 強化値を表示 - 深度を高く設定
         const bonusText = this.scene.add.text(cardBg.x + 25, cardBg.y - 30, `+${enhancement.powerBonus}`, {
@@ -553,12 +540,7 @@ export default class CardManager {
         
         // オブジェクトを管理
         slot.cardObjects.push(slot.enhancementIcon, bonusText, slot.enhancementGlow)
-        console.log('Debug: Enhancement display created successfully')
-      } else {
-        console.log('Debug: No cardBg found')
       }
-    } else {
-      console.log('Debug: No enhancement to display')
     }
   }
 

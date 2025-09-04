@@ -35,20 +35,14 @@ export default class PassiveSkills {
 
   // レベル取得メソッド
   getMonsterLevel(monsterId) {
-    console.log(`Getting level for monster ID ${monsterId}`)
-    console.log('storage.state.monsters:', storage.state.monsters)
-    
     if (!storage.state.monsters) {
-      console.log('storage.state.monsters is null/undefined, returning level 1')
       return 1
     }
     
     const ownedMonster = storage.state.monsters.find(m => m.monster_id === monsterId)
-    console.log(`Found monster data:`, ownedMonster)
     
     // levelプロパティが存在しない、またはundefinedの場合は1を返す
     const level = (ownedMonster && ownedMonster.level !== undefined) ? ownedMonster.level : 1
-    console.log(`Final level for monster ${monsterId}: ${level}`)
     
     return level
   }
@@ -299,21 +293,7 @@ export default class PassiveSkills {
   getDamageReduction() {
     const effects = this.calculatePassiveEffects()
     
-    // デバッグ情報を出力
-    console.log('=== Passive Skills Debug Info ===')
-    console.log('Selected monsters:', storage.state.selectedMonsters)
-    if (storage.state.selectedMonsters) {
-      storage.state.selectedMonsters.forEach(monsterId => {
-        const level = this.getMonsterLevel(monsterId)
-        console.log(`Monster ID ${monsterId}, Level: ${level}`)
-        if (monsterId === 1) {
-          const slimeEffects = this.getSlimePassiveEffects(level)
-          console.log(`Slime effects:`, slimeEffects)
-        }
-      })
-    }
-    console.log('Final damage reduction:', effects.damageReduction)
-    console.log('=======================')
+
     
     return effects.damageReduction
   }
