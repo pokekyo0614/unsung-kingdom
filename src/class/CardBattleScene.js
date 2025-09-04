@@ -48,11 +48,11 @@ export default class CardBattleScene extends Phaser.Scene {
     const slotWidth = 80
     const slotHeight = 120
     const slotSpacing = 10
-    const totalWidth = (slotWidth * 6) + (slotSpacing * 5)
+    const totalWidth = (slotWidth * 7) + (slotSpacing * 6)
     const startX = (config.WIDTH - totalWidth) / 2 + slotWidth / 2
     const slotY = config.HEIGHT - slotHeight / 2 - 20
     
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const x = startX + (slotWidth + slotSpacing) * i
       const slot = this.add.rectangle(x, slotY, slotWidth, slotHeight, 0x666666, 1)
       slot.setStrokeStyle(2, 0xaaaaaa)
@@ -336,8 +336,11 @@ export default class CardBattleScene extends Phaser.Scene {
     
     // ダメージを受けた時のカードドロー効果（HPが減った場合のみ）
     if (remainingDamage < reducedDamage && this.passiveSkills.shouldDrawOnDamage() && !this.damageDrawUsedThisTurn) {
-      console.log('Drawing card from damage passive skill')
-      this.cardManager.drawCards(1)
+      const currentHandSize = this.cardManager.hand.filter(card => card !== null).length
+      if (currentHandSize < 7) {
+        console.log('Drawing card from damage passive skill')
+        this.cardManager.drawCards(1)
+      }
       this.damageDrawUsedThisTurn = true
     }
     

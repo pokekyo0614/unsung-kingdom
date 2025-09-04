@@ -100,6 +100,12 @@ export default class CardManager {
   // カードを引くメソッド
   // カードを引くメソッド
   drawCards (count) {
+    // 手札が7枚ある場合はドローしない
+    const currentHandSize = this.hand.filter(card => card !== null).length
+    if (currentHandSize >= 7) {
+      return
+    }
+    
     let drawn = 0
     
     for (let i = 0; i < count; i++) {
@@ -328,7 +334,10 @@ export default class CardManager {
     
     // パッシブスキル: カードプレイ時のカードドロー効果
     if (this.scene.passiveSkills && this.scene.passiveSkills.shouldDrawOnCardPlay()) {
-      this.drawCards(1)
+      const currentHandSize = this.hand.filter(card => card !== null).length
+      if (currentHandSize < 7) {
+        this.drawCards(1)
+      }
     }
     
     // ちびドワーフのパッシブスキル: カードプレイ時の処理
