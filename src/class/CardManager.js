@@ -466,6 +466,8 @@ export default class CardManager {
       if (this.hand[i]) {
         // カードを再表示してダメージ値を更新
         this.displayCardInSlot(this.hand[i], i)
+        // カード強化の視覚表示を更新
+        this.updateCardEnhancementDisplay(i)
       }
     }
   }
