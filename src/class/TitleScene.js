@@ -72,10 +72,10 @@ export default class TitleScene extends Phaser.Scene {
     // this.ui.storyTelling().then(() => {
     //   this.add.rectangle(0, 0, config.WIDTH, config.HEIGHT, 0x111111).setOrigin(0, 0)
     //   this.ui.chapterStart(`${chapters[0].name} ${chapters[0].title}`).then(() => {
-    //     this.runGame('room1', (19).toPixelCenter, (11).toPixel)
+    //     this.runGame('city1', (10).toPixelCenter, (10).toPixel)
     //   })
     // })
-    this.runGame('room1', (19).toPixelCenter, (11).toPixel)
+    this.runGame('city1', (10).toPixelCenter, (10).toPixel)
   }
   runGame (map, x, y) {
     this.scene.start('Game', { map, x, y })

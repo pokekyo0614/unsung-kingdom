@@ -221,8 +221,11 @@ export default class MenuShop extends Phaser.GameObjects.Container {
       }).setOrigin(1, 0)
       container.add(price)
       
-      // クリックイベント
-      container.setInteractive().on('pointerdown', () => {
+      // 透明な背景矩形でクリック判定を設定（確実な方法）
+      const clickArea = this.scene.add.rectangle(150, 17.5, 300, 35, 0x000000, 0).setOrigin(0.5, 0.5)
+      container.add(clickArea)
+      
+      clickArea.setInteractive().on('pointerdown', () => {
         this.scene.audio.se('click')
         this.setItemDetail(item)
       })

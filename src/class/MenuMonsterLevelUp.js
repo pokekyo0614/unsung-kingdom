@@ -152,7 +152,11 @@ export default class MenuMonsterLevelUp extends Phaser.GameObjects.Container {
       }).setOrigin(0.5, 0)
       container.add(upgradeIcon)
       
-      container.setInteractive().on('pointerdown', () => {
+      // 透明な背景矩形でクリック判定を設定（確実な方法）
+      const clickArea = this.scene.add.rectangle(70, 55, 140, 110, 0x000000, 0).setOrigin(0.5, 0.5)
+      container.add(clickArea)
+      
+      clickArea.setInteractive().on('pointerdown', () => {
         this.scene.audio.se('click')
         this.setMonsterDetail(monster)
       })
