@@ -277,7 +277,24 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // エナジー表示を更新
   updateEnergyDisplay () {
-    this.energyText.setText(`${this.currentEnergy}/${this.maxEnergy}`)
+    if (this.energyText) {
+      try {
+        this.energyText.setText(`${this.currentEnergy}/${this.maxEnergy}`)
+      } catch (error) {
+        console.warn('Error updating energy display, recreating:', error)
+        // エラーが発生した場合は新しいオブジェクトを作成
+        if (this.energyText.destroy) {
+          this.energyText.destroy()
+        }
+        const energyAreaX = this.energyArea ? this.energyArea.x : config.WIDTH / 4
+        const energyAreaY = this.energyArea ? this.energyArea.y : config.HEIGHT - 150
+        this.energyText = this.add.text(energyAreaX, energyAreaY, `${this.currentEnergy}/${this.maxEnergy}`, {
+          fontSize: 20,
+          fontFamily: config.FONTS.UI,
+          fill: '#FFFFFF'
+        }).setOrigin(0.5, 0.5)
+      }
+    }
   }
 
   // プレイヤーのHPにダメージを与える（ブロック対応）
@@ -373,9 +390,31 @@ export default class CardBattleScene extends Phaser.Scene {
     const { currentHP, maxHP } = this.calculateCombinedHP()
     
     // HPゲージの最大値を更新してから値を設定
-    this.hpGauge.valueMax = maxHP
-    this.hpGauge.value = currentHP
-    this.hpText.setText(`${currentHP}/${maxHP}`)
+    if (this.hpGauge) {
+      this.hpGauge.valueMax = maxHP
+      this.hpGauge.value = currentHP
+    }
+    
+    if (this.hpText) {
+      try {
+        this.hpText.setText(`${currentHP}/${maxHP}`)
+      } catch (error) {
+        console.warn('Error updating HP display, recreating:', error)
+        // エラーが発生した場合は新しいオブジェクトを作成
+        if (this.hpText.destroy) {
+          this.hpText.destroy()
+        }
+        const gaugeX = this.hpGauge ? this.hpGauge.x : config.WIDTH / 2
+        const gaugeY = this.hpGauge ? this.hpGauge.y : config.HEIGHT - 200
+        this.hpText = this.add.text(gaugeX, gaugeY, `${currentHP}/${maxHP}`, {
+          fontSize: 16,
+          fontFamily: config.FONTS.UI,
+          fill: '#FFFFFF',
+          stroke: '#151515',
+          strokeThickness: 2
+        }).setOrigin(0.5, 0.5)
+      }
+    }
   }
 
   // ターン終了ボタンを作成
@@ -476,32 +515,34 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // ターン表示を更新
   updateTurnDisplay () {
-    if (!this.turnDisplayText || !this.turnDisplayText.scene) {
-      // ターン表示テキストを作成（既存のものが破棄されている場合も再作成）
-      this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, '', {
-        fontSize: 20,
-        fontFamily: config.FONTS.UI,
-        fill: '#FFFFFF',
-        stroke: '#151515',
-        strokeThickness: 2
-      }).setOrigin(0.5, 0.5)
+    // 既存のテキストオブジェクトを安全に破棄
+    if (this.turnDisplayText) {
+      try {
+        if (this.turnDisplayText.destroy) {
+          this.turnDisplayText.destroy()
+        }
+      } catch (error) {
+        console.warn('Error destroying turn display text:', error)
+      }
+      this.turnDisplayText = null
     }
     
+    // 新しいテキストオブジェクトを作成
     try {
       const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
-      this.turnDisplayText.setText(turnText)
-    } catch (error) {
-      console.error('Error updating turn display:', error)
-      // エラーが発生した場合は新しいテキストオブジェクトを作成
-      this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, '', {
+      this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, turnText, {
         fontSize: 20,
         fontFamily: config.FONTS.UI,
         fill: '#FFFFFF',
         stroke: '#151515',
         strokeThickness: 2
       }).setOrigin(0.5, 0.5)
-      const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
-      this.turnDisplayText.setText(turnText)
+      
+      console.log('Turn display updated:', turnText)
+    } catch (error) {
+      console.error('Error creating turn display:', error)
+      // フェイルセーフ：エラーが発生した場合はnullのままにしておく
+      this.turnDisplayText = null
     }
   }
 
@@ -692,7 +733,22 @@ export default class CardBattleScene extends Phaser.Scene {
   // ブロック表示を更新
   updateBlockDisplay () {
     if (this.blockText) {
-      this.blockText.setText(`${this.playerBlock}`)
+      try {
+        this.blockText.setText(`${this.playerBlock}`)
+      } catch (error) {
+        console.warn('Error updating block display, recreating:', error)
+        // エラーが発生した場合は新しいオブジェクトを作成
+        if (this.blockText.destroy) {
+          this.blockText.destroy()
+        }
+        const blockAreaX = this.blockArea ? this.blockArea.x : config.WIDTH * 0.75
+        const blockAreaY = this.blockArea ? this.blockArea.y : config.HEIGHT - 150
+        this.blockText = this.add.text(blockAreaX, blockAreaY, `${this.playerBlock}`, {
+          fontSize: 20,
+          fontFamily: config.FONTS.UI,
+          fill: '#FFFFFF'
+        }).setOrigin(0.5, 0.5)
+      }
     }
   }
   
