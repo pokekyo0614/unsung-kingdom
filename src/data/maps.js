@@ -1,4 +1,5 @@
 import city1 from '../map/city1'
+import mastercity from '../map/mastercity'
 import room1 from '../map/room1'
 import town1 from '../map/town1'
 import castle1 from '../map/castle1'
@@ -49,6 +50,7 @@ import temple14 from '../map/temple14'
 import temple15 from '../map/temple15'
 export default {
   city1,
+  mastercity1: mastercity,
   room1,
   town1,
   castle1,

@@ -58,6 +58,8 @@ export default class Field {
     if (particles) this._generateParticles(parseArgb(particles).color)
     this.images = tilemap.images.map(data => this._getImage(data))
     const collides = this._getTileIdsByType(tilemap, 'collides')
+    console.log('Collision tile IDs:', collides)
+    console.log('All tile settings:', this._getAllTileSettings(tilemap))
     this.layers.forEach(layer => layer.setCollision(collides))
     this.layers[this.layers.length - 1].setDepth(DEPTH.TOP)
     scene.physics.add.collider(this.layers, scene.substances)
@@ -108,10 +110,33 @@ export default class Field {
   }
   // private
   _getAllTileSettings (tilemap) {
+    // Get original map data from cache to access inline tileset definitions
+    const originalMapData = this.scene.cache.tilemap.get(this.name).data
+    console.log('Original map data tilesets:', originalMapData.tilesets)
+    
     return tilemap.tilesets.map(set => {
-      return this.scene.cache.json.get(set.name).tiles.map(v => {
-        return { id: v.id + set.firstgid, setting: v }
-      })
+      console.log('Processing tileset:', set.name, set)
+      // Try to get from cache first (for external tileset files)
+      const cachedTileset = this.scene.cache.json.get(set.name)
+      console.log('Cached tileset for', set.name, ':', cachedTileset)
+      if (cachedTileset && cachedTileset.tiles) {
+        return cachedTileset.tiles.map(v => {
+          return { id: v.id + set.firstgid, setting: v }
+        })
+      }
+      
+      // If not in cache, get tiles from original map data (inline tilesets)
+      const originalTileset = originalMapData.tilesets.find(ts => ts.name === set.name)
+      console.log('Original tileset for', set.name, ':', originalTileset)
+      if (originalTileset && originalTileset.tiles) {
+        return originalTileset.tiles.map(v => {
+          return { id: v.id + set.firstgid, setting: v }
+        })
+      }
+      
+      // Return empty array if no tiles found
+      console.log('No tiles found for', set.name)
+      return []
     }).flat()
   }
   _generateTopLayer (tilemap) {
@@ -192,7 +217,18 @@ export default class Field {
     return tilemap.tilesets.map(tileset => tilemap.addTilesetImage(tileset.name, `tileset/${tileset.name}`, 32, 32, 1, 2))
   }
   _getTileSettingsByType (tilemap, type) {
-    return this._getAllTileSettings(tilemap).filter(tile => tile.setting.type && tile.setting.type.split(',').includes(type)).map(tile => {
+    return this._getAllTileSettings(tilemap).filter(tile => {
+      // Check if type is defined directly in setting
+      if (tile.setting.type && tile.setting.type.split(',').includes(type)) {
+        return true
+      }
+      // Check if type is defined in properties array
+      if (tile.setting.properties) {
+        const typeProperty = tile.setting.properties.find(prop => prop.name === 'type')
+        return typeProperty && typeProperty.value.split(',').includes(type)
+      }
+      return false
+    }).map(tile => {
       const properties = tile.setting.properties ? tile.setting.properties.reduce((obj, v) => {
         obj[v.name] = v.value
         return obj

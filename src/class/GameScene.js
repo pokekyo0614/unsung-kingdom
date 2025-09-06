@@ -124,6 +124,18 @@ export default class GameScene extends Phaser.Scene {
       K: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K)
     }
 
+    // ----- mastercity1マップ専用座標表示UI -----
+    const SHOW_COORDINATES_DEBUG = true
+    if (SHOW_COORDINATES_DEBUG && payload.map === 'mastercity1') {
+      this.coordinateText = this.add.text(10, 10, '', {
+        fontSize: '16px',
+        fontFamily: 'Arial',
+        fill: '#ffffff',
+        backgroundColor: '#000000',
+        padding: { x: 8, y: 4 }
+      }).setScrollFactor(0).setDepth(999999)
+    }
+
     // ----- 開発向けデバッグ入力を有効化 -----
     if (ENV === 'development') this.setDebugAction()
   }
@@ -138,6 +150,19 @@ export default class GameScene extends Phaser.Scene {
     // this.fadeout.setPosition(this.camera.scrollX + config.WIDTH.half, this.camera.scrollY + config.HEIGHT.half)
     // 定期的に「迷子ツイート」判定を行う（フレームごとの頻度を落としている）
     if (this.frame % 20 === 0) this.tweetLost()
+
+    // mastercity1マップでのみ座標表示を更新
+    const SHOW_COORDINATES_DEBUG = true
+    if (SHOW_COORDINATES_DEBUG && this.coordinateText && this.event.key === 'mastercity1') {
+      const pixelX = Math.round(this.player.x)
+      const pixelY = Math.round(this.player.y)
+      const tileX = Math.floor(pixelX / 32)
+      const tileY = Math.floor(pixelY / 32)
+      
+      this.coordinateText.setText(
+        `Position: ${pixelX}, ${pixelY}\nTile: ${tileX}, ${tileY}`
+      )
+    }
 
     // Fキーでの会話実行
     if (this.wasdKeys.F.isDown && !this.ui.eventMode && this.nearestCheckable) {
