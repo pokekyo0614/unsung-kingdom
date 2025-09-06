@@ -3,8 +3,6 @@ export default {
   name: 'Master City',
   bgm: 'town',
   create (scene) {
-    console.log('mastercity create called')
-    console.log('Available objects:', scene.map.charas)
     
     // テスト用NPCの設定
     const testNpc = scene.map.getObjectById(1)
@@ -18,6 +16,16 @@ export default {
       })
     } else {
       console.error('Test NPC (id:1) not found')
+    }
+
+    // ダンジョン入口の設定（自動発動エリア）
+    const dungeonEntrance = scene.map.getObjectById(2)
+    if (dungeonEntrance) {
+      dungeonEntrance.setEvent(async () => {
+        scene.openDungeonScreen()
+      })
+    } else {
+      console.error('Dungeon entrance area (id:2) not found')
     }
   }
 }
