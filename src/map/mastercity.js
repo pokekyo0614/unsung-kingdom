@@ -1,3 +1,5 @@
+import { trainer } from '../event/townCommon'
+
 export default {
   key: 'mastercity1',
   name: 'Master City',
@@ -16,6 +18,30 @@ export default {
       })
     } else {
       console.error('Test NPC (id:1) not found')
+    }
+
+    // 商人NPCの設定
+    const merchant = scene.map.getObjectById(3)
+    if (merchant) {
+      merchant.setDisplayName(t('chara.merchant'))
+      merchant.setTapEvent(async () => {
+        await scene.talk([
+          { chara: merchant, text: t('townMerchant.greeting1') },
+          { chara: merchant, text: t('townMerchant.greeting2') }
+        ])
+        scene.ui.openShop()
+      })
+    } else {
+      console.error('Merchant NPC (id:3) not found')
+    }
+
+    // トレーナーNPCの設定
+    const monsterTrainer = scene.map.getObjectById(4)
+    if (monsterTrainer) {
+      monsterTrainer.setDisplayName(t('chara.trainer'))
+      monsterTrainer.setTapEvent(() => trainer(scene, monsterTrainer))
+    } else {
+      console.error('Trainer NPC (id:4) not found')
     }
 
     // ダンジョン入口の設定（自動発動エリア）

@@ -1060,6 +1060,30 @@
      "y": 384
     },
     {
+     "height": 0,
+     "id": 3,
+     "name": "elliott",
+     "point": true,
+     "rotation": 0,
+     "type": "chara",
+     "visible": true,
+     "width": 0,
+     "x": 244,
+     "y": 336
+    },
+    {
+     "height": 0,
+     "id": 4,
+     "name": "elliott",
+     "point": true,
+     "rotation": 0,
+     "type": "chara",
+     "visible": true,
+     "width": 0,
+     "x": 412,
+     "y": 336
+    },
+    {
      "height": 32,
      "id": 2,
      "name": "dungeon_entrance",
