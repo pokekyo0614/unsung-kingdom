@@ -225,5 +225,11 @@ export default [
     up: { hp: 100, atk: 100, def: 95, dex: 90, agi: 80 },
     abillilities: [{ type: 'multi', chance: 70 }, { type: 'double', chance: 50 }],
     element: ELEMENTS.FIRE
+  },
+  {
+    key: 'fairy', name: t('battler.fairy'), lv: 1, effect: 'hit',
+    hp: 40, atk: 2, def: 1, dex: 4, agi: 5,
+    up: { hp: 80, atk: 60, def: 40, dex: 80, agi: 100 },
+    element: ELEMENTS.WOOD
   }
 ]

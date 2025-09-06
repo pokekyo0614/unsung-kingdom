@@ -24,7 +24,8 @@ const getInitialMonsters = () => {
   return [
     { id: 1, monster_id: 1, level: 1 }, // スライム
     { id: 2, monster_id: 7, level: 1 }, // ビリケツ
-    { id: 3, monster_id: 8, level: 1 }  // ちびドワーフ
+    { id: 3, monster_id: 8, level: 1 }, // ちびドワーフ
+    { id: 4, monster_id: 9, level: 1 }  // フェアリー
   ]
 }
 

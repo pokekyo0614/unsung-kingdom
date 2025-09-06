@@ -73,15 +73,19 @@ export default class CardBattleScene extends Phaser.Scene {
     // Calculate combined HP from player battlers and party monsters
     const { currentHP, maxHP } = this.calculateCombinedHP()
     
+    // バトル専用のHP管理（合算HP）
+    this.battleCurrentHP = currentHP
+    this.battleMaxHP = maxHP
+    
     this.hpGauge = new Gauge(this, gaugeWidth, gaugeHeight, {
-      value: currentHP,
-      valueMax: maxHP,
+      value: this.battleCurrentHP,
+      valueMax: this.battleMaxHP,
       color: config.COLORS.theme
     })
     this.hpGauge.setPosition(gaugeX, gaugeY)
     
     // HP display text
-    this.hpText = this.add.text(gaugeX, gaugeY, `${currentHP}/${maxHP}`, {
+    this.hpText = this.add.text(gaugeX, gaugeY, `${this.battleCurrentHP}/${this.battleMaxHP}`, {
       fontSize: 16,
       fontFamily: config.FONTS.UI,
       fill: '#FFFFFF',
@@ -327,35 +331,17 @@ export default class CardBattleScene extends Phaser.Scene {
     // ブロック表示を更新
     this.updateBlockDisplay()
     
-    // 残りダメージがあればHPから減らす
+    // 残りダメージがあればHPから減らす（合算HPシステム用）
     if (remainingDamage > 0) {
       if (window.debugMode) {
         console.log(`Remaining ${remainingDamage} damage to HP`)
       }
       
-      // まず主人公パーティのHPから減らす
-      if (storage.state.battlers && remainingDamage > 0) {
-        for (let battler of storage.state.battlers) {
-          if (remainingDamage <= 0) break
-          const damageToThisBattler = Math.min(battler.hp, remainingDamage)
-          battler.hp -= damageToThisBattler
-          remainingDamage -= damageToThisBattler
-        }
-      }
+      // 合算HPから直接ダメージを減らす
+      this.battleCurrentHP = Math.max(0, this.battleCurrentHP - remainingDamage)
       
-      // 残りダメージがあればモンスターのHPから減らす
-      if (storage.state.selectedMonsters && remainingDamage > 0) {
-        for (let monsterId of storage.state.selectedMonsters) {
-          if (remainingDamage <= 0) break
-          // 注意: 実際のモンスターHPの変更は別の仕組みで実装する必要がある
-          // ここは基本モンスターデータを変更するのではなく、一時的なHP管理が必要
-          const baseMonster = monsters.find(m => m.id === monsterId)
-          if (baseMonster) {
-            const damageToThisMonster = Math.min(baseMonster.hp, remainingDamage)
-            // TODO: 実際のHP変更ロジックの実装が必要
-            remainingDamage -= damageToThisMonster
-          }
-        }
+      if (window.debugMode) {
+        console.log(`Battle HP reduced to ${this.battleCurrentHP}/${this.battleMaxHP}`)
       }
     }
     
@@ -373,8 +359,7 @@ export default class CardBattleScene extends Phaser.Scene {
     }
     
     // ゲームオーバー判定
-    const newHP = this.calculateCombinedHP()
-    if (newHP.currentHP <= 0) {
+    if (this.battleCurrentHP <= 0) {
       this.gameOver()
     }
   }
@@ -398,7 +383,9 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // HP表示を更新
   updateHPDisplay () {
-    const { currentHP, maxHP } = this.calculateCombinedHP()
+    // バトル用のHPを使用
+    const currentHP = this.battleCurrentHP
+    const maxHP = this.battleMaxHP
     
     // HPゲージの最大値を更新してから値を設定
     if (this.hpGauge) {
@@ -426,6 +413,30 @@ export default class CardBattleScene extends Phaser.Scene {
         }).setOrigin(0.5, 0.5)
       }
     }
+  }
+
+  // パーティ全体のHPを回復（合算HPシステム用）
+  healParty(healAmount) {
+    if (healAmount <= 0) return
+    
+    // 現在のHPがmaxHPと同じ場合は何もしない
+    if (this.battleCurrentHP >= this.battleMaxHP) {
+      console.log(`Party HP is already at maximum (${this.battleMaxHP})`)
+      return
+    }
+    
+    // 実際の回復量を計算（最大HPを超えないように）
+    const actualHealAmount = Math.min(healAmount, this.battleMaxHP - this.battleCurrentHP)
+    
+    console.log(`Healing party for ${actualHealAmount} HP (${this.battleCurrentHP} -> ${this.battleCurrentHP + actualHealAmount})`)
+    
+    // 合算HPを直接回復
+    this.battleCurrentHP += actualHealAmount
+    
+    // HP表示を更新
+    this.updateHPDisplay()
+    
+    return actualHealAmount
   }
 
   // ターン終了ボタンを作成
@@ -469,6 +480,12 @@ export default class CardBattleScene extends Phaser.Scene {
     if (window.debugMode) {
       console.log('Player turn ended')
     }
+    
+    // マナの踊りなどによる一時的なコスト軽減効果をリセット
+    if (this.cardManager && this.cardManager.resetTemporaryCostReductions) {
+      this.cardManager.resetTemporaryCostReductions()
+    }
+    
     this.currentTurn = 'enemy'
     this.updateTurnDisplay()
     
@@ -555,8 +572,8 @@ export default class CardBattleScene extends Phaser.Scene {
       // 新しいテキストオブジェクトを作成
       const turnText = this.currentTurn === 'player' ? 'プレイヤーターン' : 'エネミーターン'
       
-      // シーンが有効かチェック
-      if (this.scene && this.add && !this.scene.sys.isDestroyed()) {
+      // シーンが有効かチェック（Phaser 3.22.0対応）
+      if (this.add && this.sys) {
         this.turnDisplayText = this.add.text(config.WIDTH / 2, 100, turnText, {
           fontSize: 20,
           fontFamily: config.FONTS.UI,

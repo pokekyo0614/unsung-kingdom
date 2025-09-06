@@ -192,7 +192,9 @@ export default class CardManager {
       let costBg, costDisplay
       if (card.cost !== undefined) {
         costBg = this.scene.add.circle(slot.x - 30, slot.y - 50, 12, 0x0066cc, 1)
-        costDisplay = this.scene.add.text(slot.x - 30, slot.y - 50, card.cost.toString(), {
+        // 実際のコストを表示（temporaryCostを優先）
+        const displayCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
+        costDisplay = this.scene.add.text(slot.x - 30, slot.y - 50, displayCost.toString(), {
           fontSize: 12,
           fontFamily: config.FONTS.UI,
           fill: config.COLORS.white.toColorString
@@ -301,7 +303,8 @@ export default class CardManager {
 
   // カードがプレイ可能かチェック
   canPlayCard (card) {
-    return this.scene.currentEnergy >= card.cost
+    const actualCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
+    return this.scene.currentEnergy >= actualCost
   }
 
   // カードクリック時の処理
@@ -315,8 +318,20 @@ export default class CardManager {
 
   // カードをプレイする処理
   playCard (slotIndex, card) {
-    // エナジーを消費
-    this.scene.currentEnergy -= card.cost
+    // カードの実際のコストを計算（temporaryCostを優先）
+    let actualCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
+    
+    // フェアリーのパッシブスキル: コスト1カードのコスト軽減チェック（temporaryCostが設定されていない場合のみ）
+    if (this.scene.passiveSkills && card.cost === 1 && card.temporaryCost === undefined) {
+      const costReduction = this.scene.passiveSkills.checkFairyCostReduction(card.cost)
+      actualCost = costReduction.newCost
+      if (costReduction.triggered) {
+        console.log(`Fairy passive activated! ${card.name} cost reduced from ${card.cost} to ${actualCost}`)
+      }
+    }
+    
+    // エナジーを消費（フェアリーの効果適用後）
+    this.scene.currentEnergy -= actualCost
     this.scene.updateEnergyDisplay()
     
     // 手札からカードを除去
@@ -343,6 +358,11 @@ export default class CardManager {
     // ちびドワーフのパッシブスキル: カードプレイ時の処理
     if (this.scene.passiveSkills && this.scene.passiveSkills.onCardPlayed) {
       this.scene.passiveSkills.onCardPlayed()
+    }
+    
+    // フェアリーのパッシブスキル: カードプレイ時の処理（ドロー間隔）
+    if (this.scene.passiveSkills && this.scene.passiveSkills.onFairyCardPlayed) {
+      this.scene.passiveSkills.onFairyCardPlayed()
     }
     
     // 全カードスロットの表示を更新（エナジー不足チェック）
@@ -417,6 +437,19 @@ export default class CardManager {
       const powerBonus = card.effectValue || 10
       this.enhanceAllCards(powerBonus, false)
       this.showForgeEffect(card.name, '全体')
+    }
+    // 回復効果の場合
+    else if (card.effect === CARD_EFFECTS.HEAL) {
+      const healAmount = card.effectValue || 30
+      this.scene.healParty(healAmount)
+      this.showHealEffect(card.name, healAmount)
+    }
+    // マナの踊り効果の場合（回復 + コスト1カード全てのコストを0にする）
+    else if (card.effect === CARD_EFFECTS.MANA_DANCE) {
+      const healAmount = card.effectValue || 120
+      this.scene.healParty(healAmount)
+      this.reduceCost1CardsToZero()
+      this.showManaDanceEffect(card.name, healAmount)
     }
     // 通常の単体攻撃またはエフェクトなしの場合
     else if (finalDamage > 0) {
@@ -648,7 +681,9 @@ export default class CardManager {
       let costBg, costDisplay
       if (card.cost !== undefined) {
         costBg = this.scene.add.circle(cardX - 30, cardY - 50, 12, 0x0066cc, 1)
-        costDisplay = this.scene.add.text(cardX - 30, cardY - 50, card.cost.toString(), {
+        // 実際のコストを表示（temporaryCostを優先）
+        const displayCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
+        costDisplay = this.scene.add.text(cardX - 30, cardY - 50, displayCost.toString(), {
           fontSize: 12,
           fontFamily: config.FONTS.UI,
           fill: config.COLORS.white.toColorString
@@ -886,6 +921,139 @@ export default class CardManager {
           spark.destroy()
         }
       })
+    }
+  }
+
+  // 回復効果の視覚的表示
+  showHealEffect(cardName, healAmount) {
+    const effectText = this.scene.add.text(config.WIDTH / 2, config.HEIGHT / 2 - 100, `${cardName}
+HP +${healAmount}`, {
+      fontFamily: 'Arial',
+      fontSize: 24,
+      color: '#00FF00',
+      strokeThickness: 3,
+      stroke: '#000000',
+      align: 'center'
+    }).setOrigin(0.5, 0.5).setDepth(1000)
+    
+    // アニメーション
+    this.scene.tweens.add({
+      targets: effectText,
+      scaleX: 1.2,
+      scaleY: 1.2,
+      duration: 300,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.scene.tweens.add({
+          targets: effectText,
+          alpha: 0,
+          duration: 800,
+          ease: 'Power2',
+          onComplete: () => {
+            effectText.destroy()
+          }
+        })
+      }
+    })
+  }
+
+  // マナの踊り効果の視覚的表示
+  showManaDanceEffect(cardName, healAmount) {
+    const effectText = this.scene.add.text(config.WIDTH / 2, config.HEIGHT / 2 - 100, `${cardName}
+HP +${healAmount}
+コスト1カード全てのコストが0に！`, {
+      fontFamily: 'Arial',
+      fontSize: 20,
+      color: '#FFD700',
+      strokeThickness: 3,
+      stroke: '#000000',
+      align: 'center'
+    }).setOrigin(0.5, 0.5).setDepth(1000)
+    
+    // アニメーション
+    this.scene.tweens.add({
+      targets: effectText,
+      scaleX: 1.2,
+      scaleY: 1.2,
+      duration: 300,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.scene.tweens.add({
+          targets: effectText,
+          alpha: 0,
+          duration: 1200,
+          ease: 'Power2',
+          onComplete: () => {
+            effectText.destroy()
+          }
+        })
+      }
+    })
+
+    // より派手なパーティクルエフェクト
+    for (let i = 0; i < 12; i++) {
+      const spark = this.scene.add.text(
+        config.WIDTH / 2 + (Math.random() - 0.5) * 150,
+        config.HEIGHT / 2 + (Math.random() - 0.5) * 150,
+        '✨',
+        { fontSize: 20 }
+      ).setOrigin(0.5, 0.5).setDepth(999)
+      
+      this.scene.tweens.add({
+        targets: spark,
+        y: spark.y - 80,
+        alpha: 0,
+        duration: 1500,
+        delay: i * 80,
+        ease: 'Power2',
+        onComplete: () => {
+          spark.destroy()
+        }
+      })
+    }
+  }
+
+  // コスト1のカード全てのコストを0にする（そのターン限り）
+  reduceCost1CardsToZero() {
+    if (!this.temporaryCostReductions) {
+      this.temporaryCostReductions = []
+    }
+
+    this.hand.forEach((card, index) => {
+      if (card.cost === 1) {
+        // 元のコストを記録
+        this.temporaryCostReductions.push({
+          cardIndex: index,
+          originalCost: card.cost,
+          cardId: card.id
+        })
+        
+        // カードのコストを一時的に0に変更
+        card.temporaryCost = 0
+        
+        console.log(`Mana Dance: ${card.name} cost reduced from ${card.cost} to 0`)
+        
+        // 手札表示を更新
+        this.updateHandDisplay()
+      }
+    })
+  }
+
+  // ターン終了時にコスト軽減効果をリセット
+  resetTemporaryCostReductions() {
+    if (this.temporaryCostReductions) {
+      this.temporaryCostReductions.forEach(reduction => {
+        const card = this.hand[reduction.cardIndex]
+        if (card && card.id === reduction.cardId) {
+          delete card.temporaryCost
+        }
+      })
+      this.temporaryCostReductions = []
+      this.updateHandDisplay()
     }
   }
 }

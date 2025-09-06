@@ -59,6 +59,23 @@ export function getMonsterCardPack(monsterId, level) {
     }
   }
   
+  // フェアリー(ID: 9)のレベル別カードパック
+  if (monsterId === 9) {
+    if (level >= 10) {
+      // レベル10: 全カード最終進化
+      return [75, 75, 76, 77, 78] // きらめく鱗粉×2、奇跡の祈り、サイクロン、マナの踊り
+    } else if (level >= 9) {
+      // レベル9: いのる→聖なる祈り、つよく風をおこす→ゲイル、癒やしの舞→生命のワルツ
+      return [73, 73, 74, 77, 78] // 妖精の粉塵×2、聖なる祈り、サイクロン、マナの踊り
+    } else if (level >= 6) {
+      // レベル6: 粉をとばす→妖精の粉塵
+      return [73, 73, 80, 81, 82] // 妖精の粉塵×2、いのる、つよく風をおこす、癒やしの舞
+    } else {
+      // レベル1-5: 基本カード
+      return [79, 79, 80, 81, 82] // 粉をとばす×2、いのる、つよく風をおこす、癒やしの舞
+    }
+  }
+  
   // 他のモンスターは従来通り固定カードパック
   const monster = monstersData.find(m => m.id === monsterId)
   return monster ? monster.cardPack : []
@@ -129,6 +146,33 @@ export function getMonsterStats(monsterId, level) {
     
     return {
       hp: hpByLevel[level] || 60,
+      passiveSkill: passiveSkillsByLevel[level] || passiveSkillsByLevel[1]
+    }
+  }
+  
+  // フェアリー(ID: 9)のレベル別ステータス
+  if (monsterId === 9) {
+    const hpByLevel = {
+      1: 40, 2: 50, 3: 60, 4: 70, 5: 80,
+      6: 90, 7: 100, 8: 110, 9: 120, 10: 120
+    }
+    
+    // レベル別パッシブスキル説明
+    const passiveSkillsByLevel = {
+      1: '元のコストが1のカードを使用したとき、10%の確率でコストが0になる。',
+      2: '元のコストが1のカードを使用したとき、12%の確率でコストが0になる。',
+      3: '元のコストが1のカードを使用したとき、15%の確率でコストが0になる。',
+      4: '元のコストが1のカードを使用したとき、15%の確率でコストが0になり、ブロックを30得る。',
+      5: '元のコストが1のカードを使用したとき、18%の確率でコストが0になり、ブロックを50得る。',
+      6: '元のコストが1のカードを使用したとき、18%の確率でコストが0になり、ブロックを50得る。',
+      7: '元のコストが1のカードを使用したとき、20%の確率でコストが0になり、ブロックを70得る。カードを4枚プレイするたび、カードを1枚引く。',
+      8: '元のコストが1のカードを使用したとき、22%の確率でコストが0になり、ブロックを90得る。カードを4枚プレイするたび、カードを1枚引く。',
+      9: '元のコストが1のカードを使用したとき、22%の確率でコストが0になり、ブロックを90得る。カードを4枚プレイするたび、カードを1枚引く。',
+      10: '【覚醒】元のコストが1のカードを使用したとき、30%の確率でコストが0になり、追加でカードを1枚引き、ブロックを130得る。'
+    }
+    
+    return {
+      hp: hpByLevel[level] || 40,
       passiveSkill: passiveSkillsByLevel[level] || passiveSkillsByLevel[1]
     }
   }
@@ -234,6 +278,18 @@ const monstersData = [
     passiveSkill: '', // 将来実装予定
     rarity: 'common',
     element: ELEMENTS.NONE
+  },
+  {
+    id: 9,
+    name: 'フェアリー',
+    level: 1, // デフォルトレベル
+    hp: 40,
+    icon: 'monster_fairy',
+    description: 'コスト1のカードを多用し、コスト踏み倒しと手数の多さで支援するサポーター',
+    cardPack: [79, 79, 80, 81, 82], // フェアリー専用カードパック（粉をとばす×2、いのる、つよく風をおこす、癒やしの舞）
+    passiveSkill: '', // 将来実装予定
+    rarity: 'common',
+    element: ELEMENTS.WOOD
   }
 ]
 

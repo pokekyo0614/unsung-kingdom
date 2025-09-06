@@ -758,5 +758,123 @@ export default [
     effect: CARD_EFFECTS.POISON,
     description: '究極の毒斧、毒マーカーを付与',
     icon: 'card_dwarf_poisonbringer'
+  },
+  // フェアリー進化カード（ID: 73-78）
+  {
+    id: 73,
+    name: '妖精の粉塵',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 12,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '妖精が飛ばす強化された魔法の粉',
+    icon: 'card_fairy_enhanced_dust'
+  },
+  {
+    id: 74,
+    name: '聖なる祈り',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.HEAL,
+    effectValue: 40,
+    description: 'パーティ全体のHPを40回復する',
+    icon: 'card_fairy_holy_prayer'
+  },
+  {
+    id: 75,
+    name: 'きらめく鱗粉',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 15,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '美しく輝く究極の妖精の粉',
+    icon: 'card_fairy_shimmering_scales'
+  },
+  {
+    id: 76,
+    name: '奇跡の祈り',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.HEAL,
+    effectValue: 50,
+    description: 'パーティ全体のHPを50回復する',
+    icon: 'card_fairy_miracle_prayer'
+  },
+  {
+    id: 77,
+    name: 'サイクロン',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 2,
+    damage: 50,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '強力な竜巻を起こして敵を攻撃',
+    icon: 'card_fairy_cyclone'
+  },
+  {
+    id: 78,
+    name: 'マナの踊り',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 2,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.MANA_DANCE,
+    effectValue: 120,
+    description: '神秘的な舞でパーティ全体のHPを120回復し、手札のコスト1カード全てのコストをそのターン中0にする',
+    icon: 'card_fairy_mana_dance'
+  },
+
+  // フェアリー基本カード（ID: 79-83）
+  {
+    id: 79,
+    name: '粉をとばす',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 10,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: 'フェアリーが飛ばす魔法の粉で攻撃',
+    icon: 'card_fairy_dust'
+  },
+  {
+    id: 80,
+    name: 'いのる',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 1,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.HEAL,
+    effectValue: 30,
+    description: 'パーティ全体のHPを30回復する',
+    icon: 'card_fairy_pray'
+  },
+  {
+    id: 81,
+    name: 'つよく風をおこす',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 2,
+    damage: 40,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '風の力で敵を攻撃',
+    icon: 'card_fairy_wind'
+  },
+  {
+    id: 82,
+    name: '癒やしの舞',
+    element: CARD_ELEMENTS.WOOD,
+    cost: 2,
+    damage: 0,
+    type: CARD_TYPES.MONSTER,
+    effect: CARD_EFFECTS.HEAL,
+    effectValue: 80,
+    description: '優雅な舞でパーティ全体のHPを80回復する',
+    icon: 'card_fairy_healing_dance'
   }
 ]
