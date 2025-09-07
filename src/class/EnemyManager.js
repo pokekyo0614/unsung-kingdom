@@ -109,6 +109,7 @@ export default class EnemyManager {
       maxHP: monsterData.hp,
       currentBlock: 0, // 敵のブロック値を初期化
       nextDamageBonus: 0, // 次のダメージボーナスを初期化
+      poisonStacks: 0, // 毒スタック数を初期化
       data: monsterData
     })
   }
@@ -279,18 +280,29 @@ export default class EnemyManager {
 
   // 敵のデバフ表示を更新
   updateEnemyDebuffDisplay (enemy) {
-    // 既存のデバフアイコンがあれば削除
-    if (enemy.debuffIcon) {
-      enemy.debuffIcon.destroy()
-      enemy.debuffIcon = null
-    }
+    // 既存の全てのアイコンを削除
+    this.destroyAllIcons(enemy)
     
-    // 次のダメージボーナスがある場合、デバフアイコンを表示
+    let iconXOffset = 25
+    
+    // 次のダメージボーナス（酸状態異常）がある場合、デバフアイコンを表示
     if (enemy.nextDamageBonus > 0) {
-      enemy.debuffIcon = this.scene.add.text(enemy.sprite.x + 25, enemy.sprite.y - 25, '傷', {
+      enemy.debuffIcon = this.scene.add.text(enemy.sprite.x + iconXOffset, enemy.sprite.y - 25, `酸+${enemy.nextDamageBonus}`, {
         fontSize: 12,
         fontFamily: config.FONTS.UI,
-        fill: '#ff6666',
+        fill: '#ffff00', // 酸は黄色で表示
+        stroke: '#000000',
+        strokeThickness: 1
+      }).setOrigin(0.5, 0.5)
+      iconXOffset += 40 // 次のアイコンのために位置をずらす
+    }
+    
+    // 毒状態異常がある場合、毒アイコンを表示
+    if (enemy.poisonStacks > 0) {
+      enemy.poisonIcon = this.scene.add.text(enemy.sprite.x + iconXOffset, enemy.sprite.y - 25, `毒${enemy.poisonStacks}`, {
+        fontSize: 12,
+        fontFamily: config.FONTS.UI,
+        fill: '#00ff00', // 毒は緑色で表示
         stroke: '#000000',
         strokeThickness: 1
       }).setOrigin(0.5, 0.5)
@@ -314,11 +326,8 @@ export default class EnemyManager {
     defeatedEnemy.hpText.setVisible(false)
     defeatedEnemy.nameText.setVisible(false)
     
-    // デバフアイコンも削除
-    if (defeatedEnemy.debuffIcon) {
-      defeatedEnemy.debuffIcon.destroy()
-      defeatedEnemy.debuffIcon = null
-    }
+    // 全てのアイコンを削除
+    this.destroyAllIcons(defeatedEnemy)
   }
 
   processItemDrop (defeatedEnemy) {
@@ -362,7 +371,12 @@ export default class EnemyManager {
       }
       
       const enemy = aliveEnemies[attackIndex]
-      const damage = enemy.data.atk || 1
+      const baseAtk = enemy.data.atk || 1
+      const atkMultiplier = enemy.data.atkMultiplier || 1
+      const atkSubtraction = enemy.data.atkSubtraction || 0
+      
+      // atk * 乗算値 - 減算値でダメージを計算
+      const damage = Math.max(0, (baseAtk * atkMultiplier) - atkSubtraction)
 
       
       // プレイヤーにダメージを与える
@@ -443,7 +457,8 @@ export default class EnemyManager {
       if (enemy.hpBarBg) enemy.hpBarBg.destroy()
       if (enemy.hpText) enemy.hpText.destroy()
       if (enemy.nameText) enemy.nameText.destroy()
-      if (enemy.poisonIcon) enemy.poisonIcon.destroy()
+      // 全てのアイコンを削除
+      this.destroyAllIcons(enemy)
     })
     this.enemies = []
   }
@@ -464,5 +479,50 @@ export default class EnemyManager {
       enemy.hpBar.scaleX = Math.max(0, hpPercent)
       enemy.hpText.setText(`${enemy.currentHP}/${enemy.maxHP}`)
     }
+  }
+
+  // 敵に酸状態異常を付与するメソッド
+  applyAcidStatus (enemy, acidValue) {
+    if (enemy && enemy.currentHP > 0 && acidValue > 0) {
+      enemy.nextDamageBonus = acidValue
+      this.updateEnemyDebuffDisplay(enemy)
+    }
+  }
+
+  applyPoison (enemy, poisonStacks) {
+    if (enemy && enemy.currentHP > 0 && poisonStacks > 0) {
+      enemy.poisonStacks = poisonStacks
+      this.updateEnemyDebuffDisplay(enemy)
+    }
+  }
+
+  processPoisonDamage () {
+    this.enemies.forEach(enemy => {
+      if (enemy && enemy.currentHP > 0 && enemy.poisonStacks > 0) {
+        if (window.debugMode) {
+          console.log(`Applying poison damage: ${enemy.poisonStacks} to ${enemy.data.name}`)
+        }
+        this.dealDamageToEnemy(enemy, enemy.poisonStacks)
+      }
+    })
+    
+    // 毒ダメージで全ての敵が倒された可能性があるので再度チェック
+    this.checkAllEnemiesDefeated()
+  }
+
+  destroyAllIcons (enemy) {
+    if (!enemy) return
+    
+    // 敵オブジェクトの全プロパティをチェック
+    Object.keys(enemy).forEach(key => {
+      // プロパティ名が'Icon'で終わる場合
+      if (key.endsWith('Icon') && enemy[key]) {
+        // destroyメソッドがある場合は呼び出し
+        if (enemy[key].destroy) {
+          enemy[key].destroy()
+        }
+        enemy[key] = null
+      }
+    })
   }
 }

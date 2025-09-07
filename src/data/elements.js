@@ -13,4 +13,14 @@ export const ELEMENTS = {
 // 後方互換性のため
 export const CARD_ELEMENTS = ELEMENTS
 
+// カードエフェクト定数
+export const CARD_EFFECTS = {
+  AREA_ATTACK: 'area_attack',
+  POISON: 'poison',
+  HEAL: 'heal',
+  FORGE_RANDOM: 'forge_random',
+  FORGE_ALL: 'forge_all',
+  MANA_DANCE: 'mana_dance'
+}
+
 export default ELEMENTS

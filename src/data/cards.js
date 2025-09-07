@@ -1,5 +1,5 @@
 import t from '../locales/t'
-import { ELEMENTS, CARD_ELEMENTS, CARD_EFFECTS } from './elements'
+import { ELEMENTS, CARD_ELEMENTS } from './elements'
 
 // カードデータ
 // 各カードは名前、属性、コスト、ダメージ、特殊効果、分類、説明文で構成される
@@ -46,7 +46,7 @@ export default [
     cost: 3,
     damage: 50,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.NEXT_DAMAGE_BOOST,
+    effect: '',
     effectValue: 10,
     description: '強い酸でダメージ、次に受けるダメージ+10',
     icon: 'card_slime_strong_acid'
@@ -161,7 +161,7 @@ export default [
     cost: 3,
     damage: 30,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: t('card.orcCleaveDesc'),
     icon: 'card_orc_cleave'
   },
@@ -275,7 +275,7 @@ export default [
     cost: 5,
     damage: 60,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: t('card.phoenixInfernoDesc'),
     icon: 'card_phoenix_inferno'
   },
@@ -299,7 +299,7 @@ export default [
     cost: 5,
     damage: 80,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: t('card.dragonBreathDesc'),
     icon: 'card_dragon_breath'
   },
@@ -424,7 +424,7 @@ export default [
     cost: 4,
     damage: 45,
     type: CARD_TYPES.BRAVE,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: t('card.earthQuakeDesc'),
     icon: 'card_earthquake'
   },
@@ -504,7 +504,7 @@ export default [
     cost: 3,
     damage: 50,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: '雷の息で全体攻撃',
     icon: 'card_biriketu_breath'
   },
@@ -583,7 +583,7 @@ export default [
     cost: 3,
     damage: 60,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.AREA_ATTACK,
+    effect: '',
     description: '電撃の場で全体攻撃',
     icon: 'card_biriketu_lightning_field'
   },
@@ -640,7 +640,7 @@ export default [
     cost: 3,
     damage: 70,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.NEXT_DAMAGE_BOOST,
+    effect: '',
     effectValue: 20,
     description: '溶解液で強力攻撃、次に受けるダメージ+20',
     icon: 'card_slime_meltdown'
@@ -665,7 +665,7 @@ export default [
     cost: 2,
     damage: 20,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.POISON,
+    effect: '',
     description: 'ダメージを与えた敵に毒マーカーを付与。毒マーカーのある敵はターン終了時に10ダメージ、重複しない',
     icon: 'card_dwarf_poisonaxe'
   },
@@ -676,7 +676,7 @@ export default [
     cost: 1,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.FORGE_RANDOM,
+    effect: '',
     effectValue: 10,
     description: '手札のランダムなカード1枚の威力を+10する',
     icon: 'card_dwarf_forge'
@@ -710,7 +710,7 @@ export default [
     cost: 2,
     damage: 25,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.POISON,
+    effect: '',
     description: 'より強力な毒を含んだ斧、毒マーカーを付与',
     icon: 'card_dwarf_venomaxe'
   },
@@ -721,7 +721,7 @@ export default [
     cost: 1,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.FORGE_ALL,
+    effect: '',
     effectValue: 10,
     description: '手札のカード全ての威力を+10する',
     icon: 'card_dwarf_masterforge'
@@ -755,7 +755,7 @@ export default [
     cost: 2,
     damage: 30,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.POISON,
+    effect: '',
     description: '究極の毒斧、毒マーカーを付与',
     icon: 'card_dwarf_poisonbringer'
   },
@@ -778,7 +778,7 @@ export default [
     cost: 1,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.HEAL,
+    effect: '',
     effectValue: 40,
     description: 'パーティ全体のHPを40回復する',
     icon: 'card_fairy_holy_prayer'
@@ -801,7 +801,7 @@ export default [
     cost: 1,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.HEAL,
+    effect: '',
     effectValue: 50,
     description: 'パーティ全体のHPを50回復する',
     icon: 'card_fairy_miracle_prayer'
@@ -824,7 +824,7 @@ export default [
     cost: 2,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.MANA_DANCE,
+    effect: '',
     effectValue: 120,
     description: '神秘的な舞でパーティ全体のHPを120回復し、手札のコスト1カード全てのコストをそのターン中0にする',
     icon: 'card_fairy_mana_dance'
@@ -849,7 +849,7 @@ export default [
     cost: 1,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.HEAL,
+    effect: '',
     effectValue: 30,
     description: 'パーティ全体のHPを30回復する',
     icon: 'card_fairy_pray'
@@ -872,7 +872,7 @@ export default [
     cost: 2,
     damage: 0,
     type: CARD_TYPES.MONSTER,
-    effect: CARD_EFFECTS.HEAL,
+    effect: '',
     effectValue: 80,
     description: '優雅な舞でパーティ全体のHPを80回復する',
     icon: 'card_fairy_healing_dance'

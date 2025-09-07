@@ -466,6 +466,11 @@ export default class CardBattleScene extends Phaser.Scene {
       this.cardManager.resetTemporaryCostReductions()
     }
     
+    // 毒ダメージ処理
+    if (this.enemyManager) {
+      this.enemyManager.processPoisonDamage()
+    }
+    
     this.currentTurn = 'enemy'
     this.updateTurnDisplay()
     
