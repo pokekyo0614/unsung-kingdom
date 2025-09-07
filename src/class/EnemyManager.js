@@ -125,17 +125,7 @@ export default class EnemyManager {
         enemy.nextDamageBonus = 0 // ボーナスを消費
       }
       
-      // ちびドワーフの毒マーカー対象への追加ダメージを適用
-      if (this.scene.passiveSkills) {
-        const poisonBonus = this.scene.passiveSkills.getPoisonBonusDamage(enemy.id)
-        const poisonAttackBonus = this.scene.passiveSkills.getPoisonAttackBonus(enemy.id)
-        const totalPoisonBonus = poisonBonus + poisonAttackBonus
-        
-        if (totalPoisonBonus > 0) {
-          totalDamage += totalPoisonBonus
-
-        }
-      }
+      // 毒効果関連の処理は削除（ビリケツ専用パッシブスキルのため不要）
       
       let remainingDamage = totalDamage
       

@@ -6,6 +6,7 @@ import cards from '../data/cards'
 import dungeonFloors from '../data/dungeonFloors'
 import CardManager from './CardManager'
 import EnemyManager from './EnemyManager'
+import { PassiveSkills } from './PassiveSkills'
 
 export default class CardBattleScene extends Phaser.Scene {
   constructor () {
@@ -23,6 +24,7 @@ export default class CardBattleScene extends Phaser.Scene {
     // マネージャーを初期化
     this.cardManager = new CardManager(this)
     this.enemyManager = new EnemyManager(this)
+    this.passiveSkills = new PassiveSkills(this)
     
     // デッキを作成
     this.playerDeck = this.cardManager.createMixedDeck(battleData.party || [], battleData.playerDeck || [])
@@ -98,6 +100,9 @@ export default class CardBattleScene extends Phaser.Scene {
     // Initialize energy values
     this.maxEnergy = 4
     this.currentEnergy = this.maxEnergy
+    
+    // Initialize energy recovery limit (null = no limit, number = limit to that value)
+    this.energyRecoveryLimit = null
     
     // Initialize block values
     this.playerBlock = 0
@@ -244,8 +249,37 @@ export default class CardBattleScene extends Phaser.Scene {
     // ターン終了ボタンを作成
     this.createEndTurnButton()
     
+    // パッシブスキルを初期化（パーティ情報を渡す）
+    this.initializePassiveSkills()
+    
     // 初回のプレイヤーターンを開始（パッシブスキル適用のため）
     this.startPlayerTurn()
+  }
+
+  // パッシブスキルを初期化
+  initializePassiveSkills () {
+    const playerMonsters = []
+    
+    // 選択されたモンスターから情報を取得
+    if (storage.state.selectedMonsters && storage.state.monsters) {
+      storage.state.selectedMonsters.forEach(monsterId => {
+        const ownedMonster = storage.state.monsters.find(m => m.monster_id === monsterId)
+        if (ownedMonster) {
+          playerMonsters.push({
+            id: monsterId,
+            level: ownedMonster.level,
+            passiveSkill: true // パッシブスキルを持つことを示す
+          })
+        }
+      })
+    }
+    
+    // パッシブスキルシステムを初期化
+    if (this.passiveSkills) {
+      this.passiveSkills.initializePassiveSkills(playerMonsters)
+    }
+    
+    console.log('Passive skills initialized for monsters:', playerMonsters.map(m => `${m.id} (Lv.${m.level})`))
   }
 
   calculateCombinedHP () {
@@ -507,10 +541,24 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // プレイヤーターンを開始
   startPlayerTurn () {
-    // エナジーを最大値まで回復
-    this.currentEnergy = this.maxEnergy
+    // パッシブスキルからのエナジー回復制限をチェック
+    const passiveEnergyLimit = this.passiveSkills ? this.passiveSkills.getEnergyRecoveryLimit() : null
+    const energyLimit = passiveEnergyLimit || this.energyRecoveryLimit
+    
+    // フラグに応じてエナジー回復を制限
+    if (energyLimit !== null) {
+      this.currentEnergy = Math.min(energyLimit, this.maxEnergy)
+      console.log(`エナジー回復制限: ${energyLimit}まで`)
+    } else {
+      this.currentEnergy = this.maxEnergy
+    }
     
     this.updateEnergyDisplay()
+    
+    // パッシブスキルのエナジー回復制限をクリア（次のターン用）
+    if (this.passiveSkills) {
+      this.passiveSkills.clearEnergyRecoveryLimit()
+    }
     
     // 手札が5枚になるまでカードを引く
     this.cardManager.drawToFiveCards()

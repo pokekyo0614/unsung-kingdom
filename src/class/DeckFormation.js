@@ -11,7 +11,7 @@ export default class DeckFormation {
     this.selectedCard = null
     
     // デッキの最大枚数
-    this.MAX_DECK_SIZE = 15
+    this.MAX_DECK_SIZE = 10
     
     this.init()
   }
@@ -66,7 +66,7 @@ export default class DeckFormation {
       color: config.COLORS.white.toColorString
     }).setOrigin(0.5, 0))
     
-    this.container.add(this.scene.add.text(640, 75, 'DECK (15)', {
+    this.container.add(this.scene.add.text(640, 75, 'DECK (10)', {
       fontSize: 14,
       fontFamily: config.FONTS.UI,
       color: config.COLORS.white.toColorString
@@ -138,7 +138,7 @@ export default class DeckFormation {
       item.text && item.text.includes('DECK')
     )
     if (deckTitle) {
-      deckTitle.setText(`DECK (${deck.length}/15)`)
+      deckTitle.setText(`DECK (${deck.length}/10)`)
     }
   }
 
@@ -330,7 +330,7 @@ export default class DeckFormation {
   addCardToDeck (cardId) {
     const deck = [...(this.storage.state.playerDeck || [])]
     
-    // デッキが15枚の場合は追加不可
+    // デッキが10枚の場合は追加不可
     if (deck.length >= this.MAX_DECK_SIZE) {
       return
     }

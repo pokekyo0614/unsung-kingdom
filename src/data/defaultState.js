@@ -46,8 +46,8 @@ const getInitialPlayerCards = () => {
 }
 
 const getInitialPlayerDeck = () => {
-  // デフォルトの15枚デッキ（カードIDの配列）
-  return [31, 32, 33, 35, 35, 41, 43, 44, 44, 45, 31, 32, 33, 41, 43]
+  // デフォルトの10枚デッキ（カードIDの配列）
+  return [31, 32, 33, 35, 41, 43, 44, 45, 31, 32]
 }
 export default () => {
   return {

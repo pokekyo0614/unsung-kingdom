@@ -504,7 +504,7 @@ export default [
     cost: 3,
     damage: 50,
     type: CARD_TYPES.MONSTER,
-    effect: '',
+    effect: 'aoe',
     description: '雷の息で全体攻撃',
     icon: 'card_biriketu_breath'
   },
@@ -876,5 +876,30 @@ export default [
     effectValue: 80,
     description: '優雅な舞でパーティ全体のHPを80回復する',
     icon: 'card_fairy_healing_dance'
+  },
+
+  // 新ビリケツ専用カード
+  {
+    id: 83,
+    name: 'ギガサンダー',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 4,
+    damage: 120,
+    type: CARD_TYPES.MONSTER,
+    effect: '',
+    description: '強力な雷撃で大ダメージ',
+    icon: 'card_biriketu_giga_thunder'
+  },
+  {
+    id: 84,
+    name: '全力ビリビリサンダー',
+    element: CARD_ELEMENTS.LIGHT,
+    cost: 4,
+    damage: 200,
+    type: CARD_TYPES.MONSTER,
+    effect: 'energyLimit',
+    effectValue: 2,
+    description: '全力の雷撃。次のターン、エナジーが2までしか回復しない',
+    icon: 'card_biriketu_full_power_thunder'
   }
 ]

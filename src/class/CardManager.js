@@ -64,8 +64,18 @@ export default class CardManager {
 
   // 混合デッキを作成
   createMixedDeck (party, playerDeck) {
+    // playerDeckがカードID配列の場合はオブジェクト配列に変換
+    const playerCards = playerDeck.map(item => {
+      const card = typeof item === 'number' ? cards.find(card => card.id === item) : item
+      if (card) {
+        // プレイヤーカードには所有者IDなしを設定
+        return Object.assign({}, card, { ownerId: null })
+      }
+      return null
+    }).filter(Boolean)
+    
     // パーティの全モンスターのカードパックを集める
-    const allCards = [...playerDeck]
+    const allCards = playerCards.slice()
     
     console.log('Initial playerDeck length:', playerDeck.length)
     console.log('Selected monster IDs from storage:', storage.state.selectedMonsters)
@@ -80,15 +90,18 @@ export default class CardManager {
           // レベル別カードパック取得システムを使用
           const cardPack = getMonsterCardPack(monsterId, ownedMonster.level)
           console.log('Adding cardPack from selected monster:', monster.name, cardPack, 'Level:', ownedMonster.level)
-          // カードIDからカードオブジェクトに変換
-          const cardObjects = cardPack.map(cardId => cards.find(card => card.id === cardId)).filter(Boolean)
-          allCards.push(...cardObjects)
+          // カードIDからカードオブジェクトに変換し、所有者IDを設定
+          const cardObjects = cardPack.map(cardId => {
+            const card = cards.find(card => card.id === cardId)
+            return card ? Object.assign({}, card, { ownerId: monsterId }) : null
+          }).filter(Boolean)
+          allCards.push.apply(allCards, cardObjects)
         }
       })
     }
     
     console.log('Total cards before slice:', allCards.length)
-    const finalDeck = allCards.slice(0, 35)
+    const finalDeck = allCards.slice(0, 50)
     
     // 各カードオブジェクトに強化値を初期化
     finalDeck.forEach(card => {
@@ -101,7 +114,7 @@ export default class CardManager {
     
     console.log('Final deck length:', finalDeck.length)
     
-    // 35枚に制限してシャッフル
+    // 50枚に制限してシャッフル
     this.shuffleDeck(finalDeck)
     this.playerDeck = finalDeck
     return finalDeck
@@ -134,8 +147,7 @@ export default class CardManager {
       
       // デッキからカードを引く
       if (this.playerDeck.length > 0) {
-        const drawnCardId = this.playerDeck.pop()
-        const cardData = cards.find(card => card.id === drawnCardId)
+        const cardData = this.playerDeck.pop()
         this.hand.push(cardData)
         
         // カードスロットにカードを配置（最初の5枚のみ）
@@ -154,13 +166,21 @@ export default class CardManager {
   }
 
   // 統一されたダメージ計算メソッド
-  calculateFinalDamage (card, targetEnemy = null, simulationMode = true, additiveValue = 0, multiplicativeValue = 1) {
+  calculateFinalDamage (card, targetEnemy = null, simulationMode = true, additiveValue = 0, multiplicativeValue = 1, ownerId = null) {
     if (!card || card.damage <= 0) {
       return 0
     }
 
+    let totalAdditiveValue = additiveValue
+
+    // パッシブスキルからのダメージボーナスを追加
+    if (this.scene.passiveSkills && ownerId) {
+      const passiveBonus = this.scene.passiveSkills.calculateDamageBonus(ownerId, card)
+      totalAdditiveValue += passiveBonus
+    }
+
     // カードの基本ダメージに加算値を足した後、乗算値を掛ける
-    const finalDamage = (card.damage + additiveValue) * multiplicativeValue
+    const finalDamage = (card.damage + totalAdditiveValue) * multiplicativeValue
     return Math.max(0, Math.floor(finalDamage)) // 負の値にならないよう、かつ整数値で返す
   }
 
@@ -218,7 +238,22 @@ export default class CardManager {
       // ダメージ値表示（攻撃系カードの場合）
       let damageDisplay
       if (card.damage > 0) {
-        const damageText = `DMG: ${card.damage}`
+        // ターゲットされた敵、またはターゲットされていない場合は最低HP敵を取得
+        let targetEnemy = null
+        if (this.scene.selectedTarget && this.scene.selectedTarget.currentHP > 0) {
+          targetEnemy = this.scene.selectedTarget
+        } else if (this.scene.enemyManager) {
+          targetEnemy = this.scene.enemyManager.findLowestHPEnemy()
+        }
+        
+        // 実際のダメージを計算
+        const actualDamage = this.calculateFinalDamage(card, targetEnemy, true, 0, 1, card.ownerId)
+        
+        // 基本威力（実際ダメージ）の形式で表示
+        const damageText = actualDamage !== card.damage ? 
+          `DMG: ${card.damage} (${actualDamage})` : 
+          `DMG: ${card.damage}`
+        
         damageDisplay = this.scene.add.text(slot.x, slot.y + 20, damageText, {
           fontSize: 9,
           fontFamily: config.FONTS.UI,
@@ -323,7 +358,7 @@ export default class CardManager {
 
   // カードをプレイする処理
   playCard (slotIndex, card) {
-    // カードの実際のコストを計算（temporaryCostを優先）
+    // カードの実際のコストを計算（temporaryCodeを優先）
     let actualCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
     
     // エナジーを消費
@@ -340,26 +375,49 @@ export default class CardManager {
     this.discardPile.push(card)
     this.updateDiscardDisplay()
     
-    // エフェクト処理
-    this.executeCardEffect(card)
+    // エフェクト処理（カードの所有者IDを渡す）
+    const ownerId = card.ownerId || null
+    this.executeCardEffect(card, ownerId)
     
     // 全カードスロットの表示を更新（エナジー不足チェック）
     this.refreshAllCardSlots()
   }
 
   // カードエフェクトを実行する
-  executeCardEffect (card) {
+  executeCardEffect (card, ownerId = null) {
     // 強化値を含むadditiveValueを計算
     const additiveValue = 0 + (card.enhanceValue || 0)
     
+    // パッシブスキルによるコスト減少を適用
+    if (this.scene.passiveSkills && ownerId) {
+      const costReduction = this.scene.passiveSkills.calculateCostReduction(ownerId, card)
+      if (costReduction > 0) {
+        const originalCost = card.temporaryCost !== undefined ? card.temporaryCost : card.cost
+        const newCost = Math.max(0, originalCost - costReduction)
+        this.setCardTemporaryCost(card, newCost)
+        console.log(`パッシブスキルにより${card.name}のコストが${originalCost}から${newCost}に減少`)
+      }
+    }
+
+    // 全体攻撃効果の処理
+    const isAoE = this.scene.passiveSkills ? this.scene.passiveSkills.isAreaOfEffect(card) : false
+    
+    // エナジー回復制限の処理
+    if (card.effect === 'energyLimit' && card.effectValue) {
+      if (this.scene.passiveSkills) {
+        this.scene.passiveSkills.applyEnergyRecoveryLimit(card.effect, card.effectValue)
+      }
+    }
+    
     // 統一されたダメージ計算を使用（実行モード）
-    const finalDamage = this.calculateFinalDamage(card, null, false, additiveValue)
+    const finalDamage = this.calculateFinalDamage(card, null, false, additiveValue, 1, ownerId)
 
     // 通常の単体攻撃またはエフェクトなしの場合
     if (finalDamage > 0) {
       // 全体攻撃フラグがオンの場合、全ての敵にダメージを与える
-      if (this.areaOfEffectMode) {
+      if (isAoE || this.areaOfEffectMode) {
         this.scene.enemyManager.dealDamageToAllEnemies(finalDamage)
+        console.log(`全体攻撃: 全ての敵に${finalDamage}ダメージ`)
       } else {
         // 選択された敵がいればその敵を攻撃、いなければ最小HPの敵を攻撃
         if (this.scene.selectedTarget && this.scene.selectedTarget.currentHP > 0) {
@@ -577,8 +635,7 @@ export default class CardManager {
         // 空いているスロットを見つける
         const emptySlotIndex = this.hand.findIndex(card => card === null)
         if (emptySlotIndex !== -1) {
-          const drawnCardId = this.playerDeck.pop()
-          const cardData = cards.find(card => card.id === drawnCardId)
+          const cardData = this.playerDeck.pop()
           this.hand[emptySlotIndex] = cardData
           
           // カードスロットに表示
