@@ -6,7 +6,6 @@ import cards from '../data/cards'
 import dungeonFloors from '../data/dungeonFloors'
 import CardManager from './CardManager'
 import EnemyManager from './EnemyManager'
-import PassiveSkills from './PassiveSkills'
 
 export default class CardBattleScene extends Phaser.Scene {
   constructor () {
@@ -24,10 +23,6 @@ export default class CardBattleScene extends Phaser.Scene {
     // マネージャーを初期化
     this.cardManager = new CardManager(this)
     this.enemyManager = new EnemyManager(this)
-    this.passiveSkills = new PassiveSkills(this)
-    
-    // 毒マーカーシステムを初期化
-    this.poisonMarkers = new Map() // enemyId -> boolean
     
     // デッキを作成
     this.playerDeck = this.cardManager.createMixedDeck(battleData.party || [], battleData.playerDeck || [])
@@ -107,8 +102,6 @@ export default class CardBattleScene extends Phaser.Scene {
     // Initialize block values
     this.playerBlock = 0
     
-    // Initialize damage draw tracking
-    this.damageDrawUsedThisTurn = false
     
     // Energy text display
     this.energyText = this.add.text(energyAreaX, energyAreaY, `${this.currentEnergy}/${this.maxEnergy}`, {
@@ -308,15 +301,11 @@ export default class CardBattleScene extends Phaser.Scene {
 
   // プレイヤーのHPにダメージを与える（ブロック対応）
   takeDamage (damage) {
-    // パッシブスキルによるダメージ軽減を適用
-    const damageReduction = this.passiveSkills.getDamageReduction()
-    const reducedDamage = Math.floor(damage * damageReduction)
-    
     if (window.debugMode) {
-      console.log(`Taking ${damage} damage, reduced to ${reducedDamage} (reduction: ${damageReduction}), current block: ${this.playerBlock}`)
+      console.log(`Taking ${damage} damage, current block: ${this.playerBlock}`)
     }
     
-    let remainingDamage = reducedDamage
+    let remainingDamage = damage
     
     // まずブロックからダメージを減らす
     if (this.playerBlock > 0) {
@@ -348,15 +337,6 @@ export default class CardBattleScene extends Phaser.Scene {
     // HP表示を更新
     this.updateHPDisplay()
     
-    // ダメージを受けた時のカードドロー効果（HPが減った場合のみ）
-    if (remainingDamage < reducedDamage && this.passiveSkills.shouldDrawOnDamage() && !this.damageDrawUsedThisTurn) {
-      const currentHandSize = this.cardManager.hand.filter(card => card !== null).length
-      if (currentHandSize < 7) {
-        console.log('Drawing card from damage passive skill')
-        this.cardManager.drawCards(1)
-      }
-      this.damageDrawUsedThisTurn = true
-    }
     
     // ゲームオーバー判定
     if (this.battleCurrentHP <= 0) {
@@ -513,9 +493,6 @@ export default class CardBattleScene extends Phaser.Scene {
     // 敵ターン終了時にプレイヤーのブロックをクリア
     this.clearPlayerBlockAtTurnEnd()
     
-    // 毒ダメージを適用
-    this.applyPoisonDamage()
-    
     this.currentTurn = 'player'
     this.updateTurnDisplay()
     
@@ -527,19 +504,6 @@ export default class CardBattleScene extends Phaser.Scene {
   startPlayerTurn () {
     // エナジーを最大値まで回復
     this.currentEnergy = this.maxEnergy
-    
-    // パッシブスキルによるエナジーボーナスを適用
-    const energyBonus = this.passiveSkills.getTurnStartEnergyBonus()
-    this.currentEnergy += energyBonus
-    
-    // パッシブスキルによるターン開始時ブロック付与を適用
-    const turnStartBlock = this.passiveSkills.getTurnStartBlock()
-    if (turnStartBlock > 0) {
-      this.addPlayerBlock(turnStartBlock)
-    }
-    
-    // ダメージドロー使用フラグをリセット
-    this.damageDrawUsedThisTurn = false
     
     this.updateEnergyDisplay()
     
@@ -827,121 +791,4 @@ export default class CardBattleScene extends Phaser.Scene {
     this.scene.start('Game', this.returnData)
   }
 
-  // 毒マーカー関連メソッド
-  applyPoisonMarker (enemyId) {
-    this.poisonMarkers.set(enemyId, true)
-    if (window.debugMode) {
-      console.log(`Applied poison marker to enemy ${enemyId}`)
-    }
-    
-    // 敵に毒アイコンを表示（UI更新）
-    this.updatePoisonDisplay(enemyId)
-  }
-
-  removePoisonMarker (enemyId) {
-    this.poisonMarkers.delete(enemyId)
-    if (window.debugMode) {
-      console.log(`Removed poison marker from enemy ${enemyId}`)
-    }
-    this.updatePoisonDisplay(enemyId)
-  }
-
-  hasPoisonMarker (enemyId) {
-    return this.poisonMarkers.has(enemyId)
-  }
-
-  updatePoisonDisplay (enemyId) {
-    // 毒アイコンの表示更新
-    const enemy = this.enemyManager.getEnemyById(enemyId)
-    if (!enemy) return
-    
-    // 既存の毒アイコンを削除
-    if (enemy.poisonIcon) {
-      enemy.poisonIcon.destroy()
-      enemy.poisonIcon = null
-    }
-    
-    // 毒マーカーがある場合は毒アイコンを表示
-    if (this.hasPoisonMarker(enemyId)) {
-      enemy.poisonIcon = this.add.text(enemy.sprite.x + 30, enemy.sprite.y - 40, '☠️', {
-        fontSize: 20,
-        fontFamily: 'Arial'
-      }).setOrigin(0.5, 0.5)
-      
-      // 毒アイコンのアニメーション
-      this.tweens.add({
-        targets: enemy.poisonIcon,
-        scaleX: 1.2,
-        scaleY: 1.2,
-        duration: 500,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut'
-      })
-    }
-    
-    if (window.debugMode) {
-      console.log(`Poison display updated for enemy ${enemyId}: ${this.hasPoisonMarker(enemyId)}`)
-    }
-  }
-
-  applyPoisonDamage () {
-    // すべての毒マーカーが付いた敵に10ダメージ
-    for (const [enemyId, _] of this.poisonMarkers) {
-      const enemy = this.enemyManager.getEnemyById(enemyId)
-      if (enemy && enemy.currentHP > 0) {
-        console.log(`Applying poison damage (10) to enemy ${enemyId}`)
-        
-        // 毒ダメージの視覚エフェクト
-        this.showPoisonDamageEffect(enemy)
-        
-        enemy.currentHP = Math.max(0, enemy.currentHP - 10)
-        
-        // 敵のHP表示を更新
-        this.enemyManager.updateEnemyDisplay(enemyId)
-        
-        // 敵が死亡した場合の処理
-        if (enemy.currentHP <= 0) {
-          this.removePoisonMarker(enemyId)
-        }
-      } else {
-        // 敵が存在しない場合は毒マーカーを削除
-        this.removePoisonMarker(enemyId)
-      }
-    }
-  }
-
-  // 毒ダメージのビジュアルエフェクト
-  showPoisonDamageEffect (enemy) {
-    // 毒ダメージテキスト
-    const damageText = this.add.text(enemy.sprite.x, enemy.sprite.y - 60, '💀 10', {
-      fontSize: 20,
-      fontFamily: config.FONTS.UI,
-      fill: '#00ff00',
-      stroke: '#000000',
-      strokeThickness: 2
-    }).setOrigin(0.5, 0.5)
-    
-    // 敵スプライトの緑色点滅
-    enemy.sprite.setTint(0x00ff00)
-    
-    // ダメージテキストのアニメーション
-    this.tweens.add({
-      targets: damageText,
-      y: enemy.sprite.y - 100,
-      alpha: 0,
-      duration: 1000,
-      ease: 'Power2',
-      onComplete: () => {
-        damageText.destroy()
-      }
-    })
-    
-    // 敵の色合いを戻す
-    this.time.delayedCall(300, () => {
-      if (enemy.sprite) {
-        enemy.sprite.clearTint()
-      }
-    })
-  }
 }
