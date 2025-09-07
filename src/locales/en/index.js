@@ -328,6 +328,12 @@ export default {
     selectItemToView: "Select an item to view details",
     noDescription: "No description available",
     pressXToClose: "Press X to close",
+    maxMonstersSelected: "Maximum 4 monsters can be selected",
+    addToFormation: "Add to Formation",
+    removeFromFormation: "Remove from Formation", 
+    selectedMonsters: "Selected Monsters",
+    selectMonsterToView: "Select a monster to view details",
+    noPassiveSkill: "No passive skill",
     shop: {
       title: "Shop",
       buy: "Buy",

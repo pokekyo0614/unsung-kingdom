@@ -80,13 +80,15 @@ export default class CardManager {
           // レベル別カードパック取得システムを使用
           const cardPack = getMonsterCardPack(monsterId, ownedMonster.level)
           console.log('Adding cardPack from selected monster:', monster.name, cardPack, 'Level:', ownedMonster.level)
-          allCards.push(...cardPack)
+          // カードIDからカードオブジェクトに変換
+          const cardObjects = cardPack.map(cardId => cards.find(card => card.id === cardId)).filter(Boolean)
+          allCards.push(...cardObjects)
         }
       })
     }
     
     console.log('Total cards before slice:', allCards.length)
-    const finalDeck = allCards.slice(0, 30)
+    const finalDeck = allCards.slice(0, 35)
     
     // 各カードオブジェクトに強化値を初期化
     finalDeck.forEach(card => {
@@ -99,7 +101,7 @@ export default class CardManager {
     
     console.log('Final deck length:', finalDeck.length)
     
-    // 30枚に制限してシャッフル
+    // 35枚に制限してシャッフル
     this.shuffleDeck(finalDeck)
     this.playerDeck = finalDeck
     return finalDeck

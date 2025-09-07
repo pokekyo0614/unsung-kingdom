@@ -317,6 +317,12 @@ export default {
     selectItemToView: 'アイテムを選択して詳細を表示',
     noDescription: '説明がありません',
     pressXToClose: 'Xキーで閉じる',
+    maxMonstersSelected: '最大4体まで編成できます',
+    addToFormation: '編成に追加',
+    removeFromFormation: '編成から除外',
+    selectedMonsters: '編成中のモンスター',
+    selectMonsterToView: 'モンスターを選択して詳細を表示',
+    noPassiveSkill: 'パッシブスキルなし',
     shop: {
       title: 'ショップ',
       buy: '購入',

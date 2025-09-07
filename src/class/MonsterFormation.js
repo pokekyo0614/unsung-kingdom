@@ -392,8 +392,8 @@ export default class MonsterFormation extends Phaser.GameObjects.Container {
       // 選択解除
       selectedMonsters.splice(index, 1)
     } else {
-      // 選択追加（最大3体まで）
-      if (selectedMonsters.length >= 3) {
+      // 選択追加（最大4体まで）
+      if (selectedMonsters.length >= 4) {
         this.scene.announce(t('ui.maxMonstersSelected'))
         return
       }

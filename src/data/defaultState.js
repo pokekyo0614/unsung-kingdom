@@ -98,7 +98,7 @@ export default () => {
     weapons: [],
     items: getInitialItems(),
     monsters: getInitialMonsters(),
-    selectedMonsters: [7, 1, 8], // 編成中のモンスターID（最大3体） - ビリケツ、スライム、ちびドワーフ
+    selectedMonsters: [7, 1, 8], // 編成中のモンスターID（最大4体） - ビリケツ、スライム、ちびドワーフ
     playerCards: getInitialPlayerCards(), // 主人公が所持しているカード
     playerDeck: getInitialPlayerDeck(), // 編成した15枚のデッキ
     gold: 500,
